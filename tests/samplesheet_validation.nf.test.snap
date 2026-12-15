@@ -1,0 +1,174 @@
+{
+    "-profile test -stub --input samplesheet.library_id_partial.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> if library_id is provided for any row of a sample, it must be provided for all rows: SRR6109255"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:55:11.765215244",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.flowcell_partial.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> if flowcell is provided for any run, it must be provided for all runs: SRR6109255"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:56:05.208804267",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.multi_run_no_metadata.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> a sample/library with multiple runs must provide lane and/or flowcell (or a distinct library_id) to identify each run: SRR6109255"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:56:31.503001731",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.library_id_cross_sample.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> library_id 'LIB001' is used for multiple samples: SAMPLE_A and SAMPLE_B"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:55:25.26746243",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.lane_partial.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> if lane is provided for any run, it must be provided for all runs: SRR6109255"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:55:53.530519578",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.duplicate_flowcell_lane.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> (flowcell, lane) pairs must be unique within a library: SRR6109255"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:56:18.694466336",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.tiny.invalid_read_structure.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> Read structure`10M2X+T` invalid",
+                "   Read structure segment had unknown type: 10M[2X]+T"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:56:53.515935014",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.invalid_umi_file.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> Multiple runs of a library must have the same umi_file: SRR6109255"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:56:43.175691509",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "-profile test -stub --input samplesheet.id_collision.csv": {
+        "content": [
+            [
+                "pipeline_info"
+            ],
+            [
+                "WARN: The following invalid input values have been detected:",
+                "WARN: nf-core pipelines do not accept positional arguments. The positional argument `true` has been detected."
+            ],
+            [
+                "Please check input samplesheet -> processing unit 'LIB001' (a sample name and/or library_id) maps to multiple samples: LIB001 and SAMPLE_B"
+            ]
+        ],
+        "timestamp": "2026-12-15T08:55:42.354621461",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    }
+}

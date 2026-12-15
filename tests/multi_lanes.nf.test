@@ -1,0 +1,32 @@
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+
+    def test_scenario = [
+        [
+            name: "-profile test --input samplesheet.multi_lanes.csv",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.multi_lanes.csv',
+            ],
+        ],
+        [
+            name: "-profile test --input samplesheet.multi_lanes.csv --mode ht",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.multi_lanes.csv',
+                mode: 'ht',
+            ],
+        ],
+        [
+            name: "-profile test --input samplesheet.multi_lanes_with_metadata.csv",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.multi_lanes_with_metadata.csv',
+            ],
+        ],
+    ]
+
+    // Generate tests for each scenario
+    test_scenario.each { scenario ->
+        test(scenario.name, UTILS.getTest(scenario))
+    }
+}
