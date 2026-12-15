@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #166](https://github.com/nf-core/fastquorum/pull/166) - Update to nf-core/tools template version 4.2.1 (nf-schema 2.7.3; fastqc 0.13.0; actions remain pinned to SHAs; request 80 GB volumes for nf-test runners; unpin Nextflow in linting now that 26.10 fixes `nextflow inspect` output)
 - [PR #167](https://github.com/nf-core/fastquorum/pull/167) - Check stderr for error messages in nf-tests, as Nextflow 26.10 logs to stderr
 - [PR #170](https://github.com/nf-core/fastquorum/pull/170) - Update to nf-core/tools template version 4.2.2 (setup-apptainer v3)
-- [PR #171](https://github.com/nf-core/fastquorum/pull/171) - Run pipeline tests as scenarios with a shared snapshot helper
+- [PR #171](https://github.com/nf-core/fastquorum/pull/171) - Run pipeline tests as scenarios with a shared snapshot helper; skip genome index builds in `PREPARE_GENOME` instead of `ext.when`, removing the undefined `bwa`, `dict` and `fasta_fai` param warnings
 
 ## [[2.0.0]](https://github.com/nf-core/fastquorum/releases/tag/2.0.0) -- 2026-06-22
 
