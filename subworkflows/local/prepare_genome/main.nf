@@ -19,9 +19,9 @@ workflow PREPARE_GENOME {
     main:
     versions = channel.empty()
 
-    BWAMEM1_INDEX(bwa ? channel.empty() : fasta)
-    SAMTOOLS_FAIDX((fasta_fai ? channel.empty() : fasta).map { meta, f -> [meta, f, []] }, false)
-    SAMTOOLS_DICT(dict ? channel.empty() : fasta)
+    BWAMEM1_INDEX(fasta.filter { !bwa })
+    SAMTOOLS_FAIDX(fasta.filter { !fasta_fai }.map { meta, f -> [meta, f, []] }, false)
+    SAMTOOLS_DICT(fasta.filter { !dict })
 
     emit:
     bwa = BWAMEM1_INDEX.out.index.collect() // path: bwa/*
