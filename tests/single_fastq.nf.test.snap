@@ -118,14 +118,13 @@
             [
                 "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
                 "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`",
-                "WARN: The following invalid input values have been detected:"
+                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
             ]
         ],
-        "timestamp": "2026-12-15T11:42:03.654061158",
+        "timestamp": "2026-12-15T14:48:56.697708217",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "25.10.4"
         }
     },
     "-profile test --input samplesheet.single_fastq.csv --duplex_seq false": {
@@ -256,14 +255,13 @@
             [
                 "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
                 "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`",
-                "WARN: The following invalid input values have been detected:"
+                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
             ]
         ],
-        "timestamp": "2026-12-15T11:40:42.880462545",
+        "timestamp": "2026-12-15T14:47:21.136987606",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "25.10.4"
         }
     }
 }
