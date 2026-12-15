@@ -1,0 +1,71 @@
+nextflow_workflow {
+
+    name "Test Subworkflow PREPARE_GENOME"
+    script "../main.nf"
+    workflow "PREPARE_GENOME"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "prepare_genome"
+
+    test("sarscov2 - build all indexes") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'genome' ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[1] = null
+                input[2] = null
+                input[3] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.out.bwa,
+                    workflow.out.fasta_fai,
+                    // dict holds the absolute fasta path: keep only the header line
+                    path(workflow.out.dict[0][1]).readLines()[0],
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - dict and fasta_fai given") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'genome' ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[1] = null
+                input[2] = 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.dict'
+                input[3] = 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/sarscov2/genome/genome.fasta.fai'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.dict.size() == 0 },
+                { assert workflow.out.fasta_fai.size() == 0 },
+                { assert snapshot(workflow.out.bwa).match() }
+            )
+        }
+    }
+}

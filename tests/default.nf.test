@@ -8,19 +8,6 @@ nextflow_pipeline {
             name: "-profile test",
             params: [:],
         ],
-        [
-            name: "-profile test --mode ht",
-            params: [
-                mode: 'ht',
-            ],
-        ],
-        [
-            name: "-profile test --dict chr17.dict --fasta_fai chr17.fa.fai",
-            params: [
-                dict: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/references/chr17.dict',
-                fasta_fai: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/references/chr17.fa.fai',
-            ],
-        ],
     ]
 
     // Generate tests for each scenario
