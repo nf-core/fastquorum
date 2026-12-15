@@ -159,13 +159,9 @@
                 "LIB_A1.2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771",
                 "LIB_A1.bam:md5,677cc8b5419a8814e4e2ad73c1611761"
             ],
-            [
-                "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
-                "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
-            ]
+            "No warnings"
         ],
-        "timestamp": "2026-12-15T14:23:21.416133425",
+        "timestamp": "2026-12-15T16:39:28.786340072",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -354,13 +350,9 @@
                 "LIB_A1.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
                 "LIB_A2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771"
             ],
-            [
-                "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
-                "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
-            ]
+            "No warnings"
         ],
-        "timestamp": "2026-12-15T14:21:37.037468717",
+        "timestamp": "2026-12-15T16:37:44.375263939",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

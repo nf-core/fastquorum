@@ -210,13 +210,9 @@
                 "SRR6109255_three_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
                 "SRR6109255_two_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
             ],
-            [
-                "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
-                "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
-            ]
+            "No warnings"
         ],
-        "timestamp": "2026-12-15T14:30:01.071416332",
+        "timestamp": "2026-12-15T16:45:20.205534232",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -448,13 +444,9 @@
                 "SRR6109255_three_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
                 "SRR6109255_two_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
             ],
-            [
-                "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
-                "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
-            ]
+            "No warnings"
         ],
-        "timestamp": "2026-12-15T14:28:00.499311302",
+        "timestamp": "2026-12-15T16:43:13.055499317",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

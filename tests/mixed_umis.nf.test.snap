@@ -196,13 +196,10 @@
                 "SRR6109255_RANDOM.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
             ],
             [
-                "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
-                "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`",
                 "WARN: UMI correction is enabled but groupreadsbyumi_strategy is 'Paired' with edits=1. Consider using 'Identity' or 'Paired' with edits=0 for corrected UMIs."
             ]
         ],
-        "timestamp": "2026-12-15T14:25:49.238957213",
+        "timestamp": "2026-12-15T16:41:08.249009736",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

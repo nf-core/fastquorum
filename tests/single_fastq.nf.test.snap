@@ -115,11 +115,7 @@
                 "SRR6109255_one_fastq.mapped.bam:md5,3179d40099fdb5974f03afd2b8ea122f",
                 "SRR6109255_one_fastq.unmapped.bam:md5,543d8baf606263e224aba6547bc60682"
             ],
-            [
-                "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
-                "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
-            ]
+            "No warnings"
         ],
         "timestamp": "2026-12-15T14:48:56.697708217",
         "meta": {
@@ -252,11 +248,7 @@
                 "SRR6109255_one_fastq.mapped.bam:md5,3179d40099fdb5974f03afd2b8ea122f",
                 "SRR6109255_one_fastq.unmapped.bam:md5,543d8baf606263e224aba6547bc60682"
             ],
-            [
-                "WARN: Access to undefined parameter `bwa` -- Initialise it to a default value eg. `params.bwa = some_value`",
-                "WARN: Access to undefined parameter `dict` -- Initialise it to a default value eg. `params.dict = some_value`",
-                "WARN: Access to undefined parameter `fasta_fai` -- Initialise it to a default value eg. `params.fasta_fai = some_value`"
-            ]
+            "No warnings"
         ],
         "timestamp": "2026-12-15T14:47:21.136987606",
         "meta": {
