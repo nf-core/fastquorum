@@ -141,13 +141,13 @@ workflow NFCORE_FASTQUORUM {
     samplesheet // channel: samplesheet read in from --input
 
     main:
-    def fasta_path = params.fasta ?: getGenomeAttribute('fasta')
-    def fasta_fai_path = params.fasta_fai ?: getGenomeAttribute('fasta_fai')
-    def dict_path = params.dict ?: getGenomeAttribute('dict')
-    def bwa_path = params.bwa ?: getGenomeAttribute('bwa')
+    def fasta = resolveReference('fasta')
+    def fasta_fai = resolveReference('fasta_fai')
+    def dict = resolveReference('dict')
+    def bwa = resolveReference('bwa')
 
     // Initialize fasta file with meta map:
-    fasta = fasta_path ? channel.fromPath(fasta_path).map { it -> [[id: it.baseName], it] }.collect() : channel.empty()
+    def ch_fasta = fasta ? channel.fromPath(fasta).map { it -> [[id: it.baseName], it] }.collect() : channel.empty()
 
     if (params.duplex_seq && !(params.groupreadsbyumi_strategy in ['', 'Paired'])) {
         log.error("config groupreadsbyumi_strategy must be 'Paired' for duplex-sequencing data")
@@ -166,18 +166,18 @@ workflow NFCORE_FASTQUORUM {
     ]
 
     // WORKFLOW: build indexes if needed
-    PREPARE_GENOME(fasta, bwa_path, dict_path, fasta_fai_path)
+    PREPARE_GENOME(ch_fasta, bwa, dict, fasta_fai)
 
     // Gather built indices or get them from the params
     // Built from the fasta file:
-    dict = dict_path
-        ? channel.fromPath(dict_path).map { it -> [[id: 'dict'], it] }.collect()
+    def ch_dict = dict
+        ? channel.fromPath(dict).map { it -> [[id: 'dict'], it] }.collect()
         : PREPARE_GENOME.out.dict
-    fasta_fai = fasta_fai_path
-        ? channel.fromPath(fasta_fai_path).map { it -> [[id: 'fai'], it] }.collect()
+    def ch_fasta_fai = fasta_fai
+        ? channel.fromPath(fasta_fai).map { it -> [[id: 'fai'], it] }.collect()
         : PREPARE_GENOME.out.fasta_fai
-    bwa = bwa_path
-        ? channel.fromPath(bwa_path).map { it -> [[id: 'bwa'], it] }.collect()
+    def ch_bwa = bwa
+        ? channel.fromPath(bwa).map { it -> [[id: 'bwa'], it] }.collect()
         : PREPARE_GENOME.out.bwa
     //
     // WORKFLOW: Run pipeline
@@ -185,12 +185,17 @@ workflow NFCORE_FASTQUORUM {
     FASTQUORUM(
         params + consensus_params,
         samplesheet,
-        bwa,
-        dict,
-        fasta,
-        fasta_fai,
+        ch_bwa,
+        ch_dict,
+        ch_fasta,
+        ch_fasta_fai,
     )
 
     emit:
     multiqc_report = FASTQUORUM.out.multiqc_report // channel: /path/to/multiqc_report.html
+}
+
+// Falls back to --genome when the param is not set
+def resolveReference(String name) {
+    return params[name] ?: getGenomeAttribute(name)
 }
