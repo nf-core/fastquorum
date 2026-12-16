@@ -6,7 +6,6 @@ channels:
 dependencies:
   # renovate: datasource=conda depName=bioconda/bwa-mem3
   - bioconda::bwa-mem3=0.18.0
-  # renovate: datasource=conda depName=bioconda/fgumi
-  - bioconda::fgumi=0.9.0
-  - conda-forge::coreutils=9.5
+  - bioconda::htslib=1.25
+  - bioconda::samtools=1.25
   - conda-forge::findutils=4.10.0

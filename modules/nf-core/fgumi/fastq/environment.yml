@@ -4,7 +4,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  # renovate: datasource=conda depName=bioconda/htslib
-  - bioconda::htslib=1.25
-  # renovate: datasource=conda depName=bioconda/samtools
-  - bioconda::samtools=1.25
+  - bioconda::fgumi=0.9.0
+  - conda-forge::gzip=1.14

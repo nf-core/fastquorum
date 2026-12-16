@@ -1,18 +1,14 @@
 {
     "-profile test": {
         "content": [
-            12,
+            17,
             {
-                "ALIGN_CONSENSUS_BAM": {
-                    "bwamem3": "0.18.0",
-                    "fgumi": "0.9.0"
-                },
-                "ALIGN_RAW_BAM": {
-                    "bwamem3": "0.18.0",
-                    "fgumi": "0.9.0"
-                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
+                },
+                "BWAMEM3_MEM": {
+                    "bwamem3": "0.18.0",
+                    "samtools": "1.25"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -26,6 +22,13 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
+                "FGUMI_FASTQ": {
+                    "fgumi": "0.9.0",
+                    "gzip": "1.14"
+                },
+                "FGUMI_ZIPPER": {
+                    "fgumi": "0.9.0"
+                },
                 "FILTERCONSENSUSREADS": {
                     "fgbio": "2.5.21",
                     "samtools": "1.21"
@@ -38,6 +41,9 @@
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
+                },
+                "SORT_RAW_BAM": {
+                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -143,10 +149,10 @@
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-16T13:25:44.768070626",
+        "timestamp": "2026-12-16T15:26:03.083637711",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.0"
         }
     }
 }

@@ -10,14 +10,29 @@
                         "git_sha": "eaaf8f5b5ba8109409de9d5a8240f58a6002bd41",
                         "installed_by": ["modules"]
                     },
+                    "bwamem3/mem": {
+                        "branch": "master",
+                        "git_sha": "30bab2371cec2d310a100082e69d002ab6f91108",
+                        "installed_by": ["modules"]
+                    },
                     "fastqc": {
                         "branch": "master",
                         "git_sha": "18eb358065b06f2d3419e37383b002fe7db3da02",
                         "installed_by": ["modules"]
                     },
-                    "fgumi/runall": {
+                    "fgumi/fastq": {
                         "branch": "master",
-                        "git_sha": "7952a1fb5413f72d63d5d59e2a89141496bb96e0",
+                        "git_sha": "afdd1fb41a3f90edf93b841b60da300905eaa6fd",
+                        "installed_by": ["modules"]
+                    },
+                    "fgumi/sort": {
+                        "branch": "master",
+                        "git_sha": "2cd27071b64049675070e55d777af0aaaae9ea78",
+                        "installed_by": ["modules"]
+                    },
+                    "fgumi/zipper": {
+                        "branch": "master",
+                        "git_sha": "afdd1fb41a3f90edf93b841b60da300905eaa6fd",
                         "installed_by": ["modules"]
                     },
                     "multiqc": {
@@ -38,11 +53,6 @@
                     "samtools/merge": {
                         "branch": "master",
                         "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
-                        "installed_by": ["modules"]
-                    },
-                    "samtools/sort": {
-                        "branch": "master",
-                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     }
                 }

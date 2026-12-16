@@ -183,7 +183,7 @@ Aligns the consensus reads to the genome.
   - the mapped BAM produced by:
     - aligning with [`bwa-mem3`](https://github.com/fg-labs/bwa-mem3), in its `bwa mem` compatibility mode
     - reformatted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi) (to transfer any [SAM tags](https://samtools.github.io/hts-specs/SAMtags.pdf) from the unmapped BAM to the mapped BAM, since this is not carried forward by BWA-MEM3)
-    - coordinate sorted by [`samtools sort`](http://www.htslib.org/doc/samtools.html) (high-throughput mode only)
+    - coordinate sorted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi) (high-throughput mode only)
 - '\*.mapped.bam.bai`
   - the mapped BAM index (high-throughput mode only)
 

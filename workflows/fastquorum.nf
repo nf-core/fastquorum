@@ -9,8 +9,8 @@ include { paramsSummaryMultiqc } from '../subworkflows/nf-core/utils_nfcore_pipe
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_fastquorum_pipeline'
 
-include { FGUMI_RUNALL as ALIGN_RAW_BAM } from '../modules/nf-core/fgumi/runall/main'
-include { FGUMI_RUNALL as ALIGN_CONSENSUS_BAM } from '../modules/nf-core/fgumi/runall/main'
+include { ALIGN_BAM as ALIGN_RAW_BAM } from '../subworkflows/local/align_bam/main'
+include { ALIGN_BAM as ALIGN_CONSENSUS_BAM } from '../subworkflows/local/align_bam/main'
 include { FASTQC } from '../modules/nf-core/fastqc/main'
 include { FGBIO_FASTQTOBAM as FASTQTOBAM } from '../modules/local/fgbio/fastqtobam/main'
 include { FGBIO_CORRECTUMIS as CORRECTUMIS } from '../modules/local/fgbio/correctumis/main'
@@ -22,7 +22,8 @@ include { FGBIO_COLLECTDUPLEXSEQMETRICS as COLLECTDUPLEXSEQMETRICS } from '../mo
 include { FGBIO_CALLANDFILTERMOLECULARCONSENSUSREADS as CALLANDFILTERMOLECULARCONSENSUSREADS } from '../modules/local/fgbio/callandfiltermolecularconsensusreads/main'
 include { FGBIO_CALLANDFILTERDUPLEXCONSENSUSREADS as CALLANDFILTERDUPLEXCONSENSUSREADS } from '../modules/local/fgbio/callandfilterduplexconsensusreads/main'
 include { SAMTOOLS_MERGE as MERGE_BAM } from '../modules/nf-core/samtools/merge/main'
-include { SAMTOOLS_SORT as SORT_CONSENSUS_BAM } from '../modules/nf-core/samtools/sort/main'
+include { FGUMI_SORT as SORT_RAW_BAM } from '../modules/nf-core/fgumi/sort/main'
+include { FGUMI_SORT as SORT_CONSENSUS_BAM } from '../modules/nf-core/fgumi/sort/main'
 
 include { MULTIQC } from '../modules/nf-core/multiqc/main'
 
@@ -89,9 +90,14 @@ workflow FASTQUORUM {
     ch_unmapped_bam = CORRECTUMIS.out.bam.mix(ch_fastqtobam.passthrough)
 
     //
-    // MODULE: Align with bwa-mem3 and template-coordinate sort
+    // SUBWORKFLOW: Align with bwa-mem3
     //
-    ALIGN_RAW_BAM(ch_unmapped_bam.map { meta, bam -> [meta, bam, []] }, ch_reference, ch_bwamem3, "align", "sort")
+    ALIGN_RAW_BAM(ch_unmapped_bam, ch_reference, ch_bwamem3)
+
+    //
+    // MODULE: Run fgumi sort, in template-coordinate order
+    //
+    SORT_RAW_BAM(ALIGN_RAW_BAM.out.bam)
 
     //
     // Create a channel that:
@@ -102,7 +108,7 @@ workflow FASTQUORUM {
     //
     // The `n_merge_pre_consensus` is added by `validateInputSamplesheet` method in `PIPELINE_INITIALISATION` workflow
     // NB: bam is a list (of one BAM) so return just the one BAM
-    bam_to_merge = ALIGN_RAW_BAM.out.bam
+    bam_to_merge = SORT_RAW_BAM.out.bam
         .map { meta, bam ->
             def merge_meta = meta.findAll { k, _v -> !(k in ['lane', 'flowcell']) }
             [groupKey(merge_meta, meta.n_merge_pre_consensus), bam]
@@ -159,9 +165,9 @@ workflow FASTQUORUM {
         }
 
         //
-        // MODULE: Align with bwa-mem3
+        // SUBWORKFLOW: Align with bwa-mem3
         //
-        ALIGN_CONSENSUS_BAM(ch_consensus_bam.map { meta, bam -> [meta, bam, []] }, ch_reference, ch_bwamem3, "align", "zipper")
+        ALIGN_CONSENSUS_BAM(ch_consensus_bam, ch_reference, ch_bwamem3)
 
         //
         // MODULE: Run fgbio FilterConsensusReads
@@ -189,10 +195,14 @@ workflow FASTQUORUM {
         }
 
         //
-        // MODULE: Align with bwa-mem3, coordinate sort and index
+        // SUBWORKFLOW: Align with bwa-mem3
         //
-        ALIGN_CONSENSUS_BAM(ch_consensus_bam.map { meta, bam -> [meta, bam, []] }, ch_reference, ch_bwamem3, "align", "zipper")
-        SORT_CONSENSUS_BAM(ALIGN_CONSENSUS_BAM.out.bam, [[], [], []], 'bai')
+        ALIGN_CONSENSUS_BAM(ch_consensus_bam, ch_reference, ch_bwamem3)
+
+        //
+        // MODULE: Run fgumi sort, in coordinate order, and index
+        //
+        SORT_CONSENSUS_BAM(ALIGN_CONSENSUS_BAM.out.bam)
     }
 
     //
