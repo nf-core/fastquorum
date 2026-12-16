@@ -63,8 +63,9 @@ class UTILS {
             tag "pipeline"
             tag "pipeline_fastquorum"
 
-            if (scenario.stub) {
-                options "-stub"
+            def run_options = [scenario.stub ? "-stub" : null, scenario.options].findAll()
+            if (run_options) {
+                options run_options.join(" ")
             }
 
             // Add automatic failure tag if it's a scenario supposed to fail

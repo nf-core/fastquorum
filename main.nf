@@ -27,10 +27,64 @@ include { PREPARE_GENOME } from './subworkflows/local/prepare_genome'
 */
 include { getGenomeAttribute } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
 
-params.fasta = getGenomeAttribute('fasta')
-params.fasta_fai = getGenomeAttribute('fasta_fai')
-params.dict = getGenomeAttribute('dict')
-params.bwa = getGenomeAttribute('bwa')
+params {
+    // Defaults are in nextflow.config. Types convert command-line values, which are otherwise strings.
+    // call_min_reads, filter_min_reads, filter_max_base_error_rate and help accept several types, so they are not declared.
+
+    // Input/output options
+    input: String?
+    outdir: String?
+    email: String?
+    multiqc_title: String?
+
+    // Main options
+    mode: String
+    duplex_seq: Boolean
+
+    // Consensus options
+    groupreadsbyumi_strategy: String
+    groupreadsbyumi_edits: Integer
+    correct_umis_max_mismatches: Integer
+    correct_umis_min_distance: Integer
+    call_min_baseq: Integer
+    filter_min_baseq: Integer
+
+    // Reference genome options
+    genome: String?
+    fasta: String?
+    fasta_fai: String?
+    dict: String?
+    bwa: String?
+    igenomes_ignore: Boolean
+    igenomes_base: String
+    save_reference: Boolean
+
+    // Institutional config options
+    custom_config_version: String
+    custom_config_base: String
+    config_profile_name: String?
+    config_profile_description: String?
+    config_profile_contact: String?
+    config_profile_url: String?
+
+    // Generic options
+    version: Boolean
+    publish_dir_mode: String
+    email_on_fail: String?
+    plaintext_email: Boolean
+    max_multiqc_email_size: String
+    monochrome_logs: Boolean
+    multiqc_config: String?
+    multiqc_logo: String?
+    multiqc_methods_description: String?
+    multiqc_replace_names: String?
+    multiqc_sample_names: String?
+    validate_params: Boolean
+    pipelines_testdata_base_path: String
+    trace_report_suffix: String
+    help_full: Boolean
+    show_hidden: Boolean
+}
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -87,60 +141,49 @@ workflow NFCORE_FASTQUORUM {
     samplesheet // channel: samplesheet read in from --input
 
     main:
+    def fasta_path = params.fasta ?: getGenomeAttribute('fasta')
+    def fasta_fai_path = params.fasta_fai ?: getGenomeAttribute('fasta_fai')
+    def dict_path = params.dict ?: getGenomeAttribute('dict')
+    def bwa_path = params.bwa ?: getGenomeAttribute('bwa')
+
     // Initialize fasta file with meta map:
-    fasta = params.fasta ? channel.fromPath(params.fasta).map { it -> [[id: it.baseName], it] }.collect() : channel.empty()
+    fasta = fasta_path ? channel.fromPath(fasta_path).map { it -> [[id: it.baseName], it] }.collect() : channel.empty()
+
+    if (params.duplex_seq && !(params.groupreadsbyumi_strategy in ['', 'Paired'])) {
+        log.error("config groupreadsbyumi_strategy must be 'Paired' for duplex-sequencing data")
+        exit(1)
+    }
+    if (!params.duplex_seq && params.groupreadsbyumi_strategy == 'Paired') {
+        log.error("config groupreadsbyumi_strategy cannot be 'Paired' for non-duplex-sequencing data")
+        exit(1)
+    }
 
     // Set various consensus calling and filtering parameters if not given
-    if (params.duplex_seq) {
-        if (params.groupreadsbyumi_strategy == '') {
-            params.replace("groupreadsbyumi_strategy", 'Paired')
-        }
-        else if (params.groupreadsbyumi_strategy != 'Paired') {
-            log.error("config groupreadsbyumi_strategy must be 'Paired' for duplex-sequencing data")
-            exit(1)
-        }
-        if (params.call_min_reads == '') {
-            params.replace("call_min_reads", '1 1 0')
-        }
-        if (!params.filter_min_reads) {
-            params.replace("filter_min_reads", '3 1 1')
-        }
-    }
-    else {
-        if (params.groupreadsbyumi_strategy == '') {
-            params.replace("groupreadsbyumi_strategy", 'Adjacency')
-        }
-        else if (params.groupreadsbyumi_strategy == 'Paired') {
-            log.error("config groupreadsbyumi_strategy cannot be 'Paired' for non-duplex-sequencing data")
-            exit(1)
-        }
-        if (params.call_min_reads == '') {
-            params.replace("call_min_reads", '1')
-        }
-        if (params.filter_min_reads == '') {
-            params.replace("filter_min_reads", '3')
-        }
-    }
+    def consensus_params = [
+        groupreadsbyumi_strategy: params.groupreadsbyumi_strategy ?: (params.duplex_seq ? 'Paired' : 'Adjacency'),
+        call_min_reads: params.call_min_reads == '' ? (params.duplex_seq ? '1 1 0' : '1') : params.call_min_reads,
+        filter_min_reads: params.filter_min_reads == '' ? (params.duplex_seq ? '3 1 1' : '3') : params.filter_min_reads,
+    ]
 
     // WORKFLOW: build indexes if needed
-    PREPARE_GENOME(fasta, params.bwa, params.dict, params.fasta_fai)
+    PREPARE_GENOME(fasta, bwa_path, dict_path, fasta_fai_path)
 
     // Gather built indices or get them from the params
     // Built from the fasta file:
-    dict = params.dict
-        ? channel.fromPath(params.dict).map { it -> [[id: 'dict'], it] }.collect()
+    dict = dict_path
+        ? channel.fromPath(dict_path).map { it -> [[id: 'dict'], it] }.collect()
         : PREPARE_GENOME.out.dict
-    fasta_fai = params.fasta_fai
-        ? channel.fromPath(params.fasta_fai).map { it -> [[id: 'fai'], it] }.collect()
+    fasta_fai = fasta_fai_path
+        ? channel.fromPath(fasta_fai_path).map { it -> [[id: 'fai'], it] }.collect()
         : PREPARE_GENOME.out.fasta_fai
-    bwa = params.bwa
-        ? channel.fromPath(params.bwa).map { it -> [[id: 'bwa'], it] }.collect()
+    bwa = bwa_path
+        ? channel.fromPath(bwa_path).map { it -> [[id: 'bwa'], it] }.collect()
         : PREPARE_GENOME.out.bwa
     //
     // WORKFLOW: Run pipeline
     //
     FASTQUORUM(
-        params,
+        params + consensus_params,
         samplesheet,
         bwa,
         dict,
