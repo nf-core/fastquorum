@@ -99,7 +99,7 @@ Aligns the raw reads to the genome, and then [template-coordinate](https://www.h
 
 - '\*.mapped.bam`
   - the mapped BAM produced by:
-    - aligning with [`bwa-mem3`](https://github.com/fg-labs/bwa-mem3), in its `bwa mem` compatibility mode
+    - aligning with [`bwa-mem3`](https://github.com/fg-labs/bwa-mem3)
     - reformatted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi) (to transfer any [SAM tags](https://samtools.github.io/hts-specs/SAMtags.pdf) from the unmapped BAM to the mapped BAM, since this is not carried forward by BWA-MEM3)
     - template-coordinate sorted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi)
   - the `RX` [SAM tag](https://samtools.github.io/hts-specs/SAMtags.pdf) stores the raw bases for the reads unique molecular identifier (UMI)
@@ -181,7 +181,7 @@ Aligns the consensus reads to the genome.
 
 - '\*.mapped.bam`
   - the mapped BAM produced by:
-    - aligning with [`bwa-mem3`](https://github.com/fg-labs/bwa-mem3), in its `bwa mem` compatibility mode
+    - aligning with [`bwa-mem3`](https://github.com/fg-labs/bwa-mem3)
     - reformatted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi) (to transfer any [SAM tags](https://samtools.github.io/hts-specs/SAMtags.pdf) from the unmapped BAM to the mapped BAM, since this is not carried forward by BWA-MEM3)
     - coordinate sorted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi) (high-throughput mode only)
 - '\*.mapped.bam.bai`
