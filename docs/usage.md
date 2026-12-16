@@ -242,8 +242,8 @@ Once you have the indices from a workflow run you should save them somewhere cen
 - the `--fasta_fai` parameter specifies the path to the genome FASTA index (see `samtools faidx`)
 - the `--bwamem3` parameter specifies the path to the directory containing the BWA-MEM3 index
 
-Indices built with `bwa index`, including those from AWS iGenomes, are not compatible with BWA-MEM3.
-Building the BWA-MEM3 index of a human genome needs about 72 GB of memory.
+BWA-MEM3 also reads indices built with `bwa-mem2 index` 2.1 or later, but not those built with `bwa index`.
+Building the BWA-MEM3 index of a human genome needs about 72 GB of memory: `--genome GATK.GRCh38` provides one, the other iGenomes references do not.
 
 ### iGenomes (not recommended)
 

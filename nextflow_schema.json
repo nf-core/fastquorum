@@ -199,7 +199,7 @@
                     "fa_icon": "fas fa-copy",
                     "exists": true,
                     "description": "Path to the directory containing the BWA-MEM3 index.",
-                    "help_text": "Indices built with `bwa index`, including those from AWS iGenomes, are not compatible.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference. Combine with `--save_reference` to save for future runs.",
+                    "help_text": "Indices built with `bwa-mem2 index` 2.1 or later also work, those built with `bwa index` do not.\n\nWith AWS iGenomes, this is only set for `--genome GATK.GRCh38`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference. Combine with `--save_reference` to save for future runs.",
                     "hidden": true
                 },
                 "igenomes_ignore": {
