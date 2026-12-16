@@ -11,17 +11,17 @@ include { SAMTOOLS_DICT } from '../../../modules/nf-core/samtools/dict/main'
 
 workflow PREPARE_GENOME {
     take:
-    fasta           // channel: [mandatory] fasta
-    given_bwamem3   // path: [optional] bwa-mem3 index
-    given_dict      // path: [optional] dict
-    given_fasta_fai // path: [optional] fasta index
+    fasta        // channel: [mandatory] fasta
+    bwamem3_in   // path: [optional] bwa-mem3 index
+    dict_in      // path: [optional] dict
+    fasta_fai_in // path: [optional] fasta index
 
     main:
     versions = channel.empty()
 
-    BWAMEM3_INDEX(fasta.filter { !given_bwamem3 })
-    SAMTOOLS_FAIDX(fasta.filter { !given_fasta_fai }.map { meta, f -> [meta, f, []] }, false)
-    SAMTOOLS_DICT(fasta.filter { !given_dict })
+    BWAMEM3_INDEX(fasta.filter { !bwamem3_in })
+    SAMTOOLS_FAIDX(fasta.filter { !fasta_fai_in }.map { meta, f -> [meta, f, []] }, false)
+    SAMTOOLS_DICT(fasta.filter { !dict_in })
 
     emit:
     bwamem3 = BWAMEM3_INDEX.out.index.collect() // path: bwamem3/*

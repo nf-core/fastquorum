@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #170](https://github.com/nf-core/fastquorum/pull/170) - Update to nf-core/tools template version 4.2.2 (setup-apptainer v3)
 - [PR #171](https://github.com/nf-core/fastquorum/pull/171) - Run pipeline tests as scenarios with a shared snapshot helper
 - [PR #171](https://github.com/nf-core/fastquorum/pull/171) - Fix undefined `bwa`, `dict` and `fasta_fai` param usage
+- [PR #172](https://github.com/nf-core/fastquorum/pull/172) - Raise minimum Nextflow version to 26.04.0
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Align with bwa-mem3 instead of bwa; `--bwamem3` replaces `--bwa`
 
 ## [[2.0.0]](https://github.com/nf-core/fastquorum/releases/tag/2.0.0) -- 2026-06-22
