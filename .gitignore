@@ -16,3 +16,5 @@ pixi.lock
 .pixi/
 .worktrees
 .lineage/
+modules/nf-core/**/tests/
+subworkflows/nf-core/**/tests/
