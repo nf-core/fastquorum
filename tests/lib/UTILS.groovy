@@ -18,6 +18,8 @@ class UTILS {
             "Failed to render execution",
             "Pulling Singularity image",
             "Staging foreign file",
+            // Not recognised by Nextflow 26.04
+            "Unrecognized config option 'manifest.diagram'",
         ]
 
         // stable_name: All files + folders in ${outdir}/ with a stable name
