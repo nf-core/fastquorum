@@ -14,13 +14,13 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
    1. [FastQC](#fastqc) - Raw read QC
    2. [fgbio FastqToBam](#fgbio-fastqtobam) - Fastq to BAM, extracting UMIs
    3. [fgbio CorrectUmis](#fgbio-correctumis) - Correct non-random UMIs (optional)
-   4. [BWA](#bwa-raw-reads) - Align the raw reads
+   4. [BWA-MEM3](#bwa-mem3-raw-reads) - Align the raw reads
 2. [Grouping](#grouping)
    1. [fgbio GroupReadsByUmi](#fgbio-groupreadsbyumi) - Group raw reads by UMI (to identify reads from the same source molecule)
 3. [Consensus Reads](#consensus-calling)
    1. [fgbio CallDuplexConsensusReads](#fgbio-callduplexconsensusreads) - Call duplex consensus reads for [Duplex-Sequencing][duplex-seq-link] data
    2. [fgbio CallMolecularConsensusReads](#fgbio-callduplexconsensusreads) - Call single-strand consensus reads for non-Duplex-Sequencing data
-   3. [BWA](#bwa-consensus-reads) - Align the consensus reads
+   3. [BWA-MEM3](#bwa-mem3-consensus-reads) - Align the consensus reads
 4. [Consensus Filtering](#consensus-filtering)
    1. [fgbio FilterConsensusReads](#fgbio-filterconsensusreads) - Filter consensus reads
 5. [Quality Control and Metrics](#quality-control-and-metrics)
@@ -88,7 +88,7 @@ Corrects UMI sequences against a known set of expected UMIs. Only runs for sampl
 
 </details>
 
-### BWA (raw reads)
+### BWA-MEM3 (raw reads)
 
 Aligns the raw reads to the genome, and then [template-coordinate](https://www.htslib.org/doc/samtools-sort.html) sorts the reads in preparation for grouping.
 
@@ -99,9 +99,9 @@ Aligns the raw reads to the genome, and then [template-coordinate](https://www.h
 
 - '\*.mapped.bam`
   - the mapped BAM produced by:
-    - aligning with [`bwa mem`](https://github.com/lh3/bwa)
-    - reformatted by [`fgbio ZipperBam`](http://fulcrumgenomics.github.io/fgbio/tools/latest/ZipperBam.html) (to transfer any [SAM tags](https://samtools.github.io/hts-specs/SAMtags.pdf) from the unmapped BAM to the mapped BAM, since this is not carried forward by BWA)
-    - template-coordinate sorted by [`samtools sort`](http://www.htslib.org/doc/samtools.html)
+    - aligning with [`bwa-mem3`](https://github.com/fg-labs/bwa-mem3), in its `bwa mem` compatibility mode
+    - reformatted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi) (to transfer any [SAM tags](https://samtools.github.io/hts-specs/SAMtags.pdf) from the unmapped BAM to the mapped BAM, since this is not carried forward by BWA-MEM3)
+    - template-coordinate sorted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi)
   - the `RX` [SAM tag](https://samtools.github.io/hts-specs/SAMtags.pdf) stores the raw bases for the reads unique molecular identifier (UMI)
 
 </details>
@@ -170,7 +170,7 @@ See [`fgbio FilterConsensusReads`](http://fulcrumgenomics.github.io/fgbio/tools/
 
 </details>
 
-### BWA (consensus reads)
+### BWA-MEM3 (consensus reads)
 
 Aligns the consensus reads to the genome.
 
@@ -181,8 +181,9 @@ Aligns the consensus reads to the genome.
 
 - '\*.mapped.bam`
   - the mapped BAM produced by:
-    - aligning with [`bwa mem`](https://github.com/lh3/bwa)
-    - reformatted by [`fgbio ZipperBam`](http://fulcrumgenomics.github.io/fgbio/tools/latest/ZipperBam.html) (to transfer any [SAM tags](https://samtools.github.io/hts-specs/SAMtags.pdf) from the unmapped BAM to the mapped BAM, since this is not carried forward by BWA)
+    - aligning with [`bwa-mem3`](https://github.com/fg-labs/bwa-mem3), in its `bwa mem` compatibility mode
+    - reformatted by [`fgumi`](https://github.com/fulcrumgenomics/fgumi) (to transfer any [SAM tags](https://samtools.github.io/hts-specs/SAMtags.pdf) from the unmapped BAM to the mapped BAM, since this is not carried forward by BWA-MEM3)
+    - coordinate sorted by [`samtools sort`](http://www.htslib.org/doc/samtools.html) (high-throughput mode only)
 - '\*.mapped.bam.bai`
   - the mapped BAM index (high-throughput mode only)
 

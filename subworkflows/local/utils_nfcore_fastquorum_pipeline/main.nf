@@ -370,9 +370,10 @@ def toolCitationText() {
     // Uncomment function in methodsDescriptionText to render in MultiQC report
     def citation_text = [
         "Tools used in the workflow included:",
-        "BWA (Li 2013)",
+        "BWA-MEM3 (https://github.com/fg-labs/bwa-mem3), based on BWA-MEM (Li 2013),",
         "FastQC (Andrews 2010),",
         "FGBio (doi: 10.5281/zenodo.10456900)",
+        "fgumi (https://github.com/fulcrumgenomics/fgumi)",
         "MultiQC (Ewels et al. 2016)",
         "SAMtools (Li 2009)",
         ".",

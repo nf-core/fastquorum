@@ -1,20 +1,18 @@
 {
     "-profile test --input samplesheet.multi_fastq.csv --mode ht": {
         "content": [
-            25,
+            28,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLANDFILTERDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -36,6 +34,9 @@
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
+                },
+                "SORT_CONSENSUS_BAM": {
+                    "samtools": "1.25"
                 }
             },
             [
@@ -194,25 +195,25 @@
                 "multiqc_general_stats.txt:md5,d2b669305fee977dcf8667a38164d464"
             ],
             [
-                "SRR6109255_four_fastqs.cons.filtered.bam:md5,a1e37c75f4670200c117052e859f6dc6",
-                "SRR6109255_three_fastqs.cons.filtered.bam:md5,4eb397725a4ce83ae0d7078d9f99ffbe",
-                "SRR6109255_two_fastqs.cons.filtered.bam:md5,4eb397725a4ce83ae0d7078d9f99ffbe",
-                "SRR6109255_four_fastqs.mapped.bam:md5,cd4f2f4e1ef6c929c67d5e25f6261b3d",
-                "SRR6109255_three_fastqs.mapped.bam:md5,db024b460d724690c892bfa661bb7fcf",
-                "SRR6109255_two_fastqs.mapped.bam:md5,db024b460d724690c892bfa661bb7fcf",
-                "SRR6109255_four_fastqs.grouped.bam:md5,f900a1f44f8fd53ea5af9a3f182cd98d",
-                "SRR6109255_three_fastqs.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255_two_fastqs.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255_four_fastqs.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255_three_fastqs.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255_two_fastqs.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
+                "SRR6109255_four_fastqs.cons.filtered.bam:md5,7a83000ce7aac941089b6f19d614100b",
+                "SRR6109255_three_fastqs.cons.filtered.bam:md5,5afc16f6f5da9a82f17dd2567cbe68e3",
+                "SRR6109255_two_fastqs.cons.filtered.bam:md5,5afc16f6f5da9a82f17dd2567cbe68e3",
+                "SRR6109255_four_fastqs.mapped.bam:md5,468f7d893214d07a1b184ba20a786003",
+                "SRR6109255_three_fastqs.mapped.bam:md5,7488997cf27364ab416beb0c4ac14ae8",
+                "SRR6109255_two_fastqs.mapped.bam:md5,7488997cf27364ab416beb0c4ac14ae8",
+                "SRR6109255_four_fastqs.grouped.bam:md5,ad9daa3084516d1ba8fa494b1bfd34ba",
+                "SRR6109255_three_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
+                "SRR6109255_two_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
+                "SRR6109255_four_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
+                "SRR6109255_three_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
+                "SRR6109255_two_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
                 "SRR6109255_four_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
                 "SRR6109255_three_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
                 "SRR6109255_two_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T16:45:20.205534232",
+        "timestamp": "2026-12-16T13:32:56.332074061",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -223,17 +224,15 @@
             28,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -425,28 +424,28 @@
                 "multiqc_general_stats.txt:md5,d2b669305fee977dcf8667a38164d464"
             ],
             [
-                "SRR6109255_four_fastqs.cons.unmapped.bam:md5,5e8b54f6bc9ed6d29ae48ed30913549c",
-                "SRR6109255_three_fastqs.cons.unmapped.bam:md5,561a32ede619dcb53f164c26e1709bbe",
-                "SRR6109255_two_fastqs.cons.unmapped.bam:md5,561a32ede619dcb53f164c26e1709bbe",
+                "SRR6109255_four_fastqs.cons.unmapped.bam:md5,5a836761e29a0a46597d1dcf9cdc0417",
+                "SRR6109255_three_fastqs.cons.unmapped.bam:md5,5a2445addea842e05c1d1188d10b5430",
+                "SRR6109255_two_fastqs.cons.unmapped.bam:md5,5a2445addea842e05c1d1188d10b5430",
                 "SRR6109255_four_fastqs.cons.filtered.bam:md5,477df18dc5a1608127aef2d8f6a69fd5",
-                "SRR6109255_three_fastqs.cons.filtered.bam:md5,427e89eae1321cd72cc2632de878410c",
-                "SRR6109255_two_fastqs.cons.filtered.bam:md5,427e89eae1321cd72cc2632de878410c",
-                "SRR6109255_four_fastqs.mapped.bam:md5,1610cc47280b59c910ba3df22102f0e5",
-                "SRR6109255_three_fastqs.mapped.bam:md5,a219ae6f12290ffd81f51c30e8c87b8f",
-                "SRR6109255_two_fastqs.mapped.bam:md5,a219ae6f12290ffd81f51c30e8c87b8f",
-                "SRR6109255_four_fastqs.grouped.bam:md5,f900a1f44f8fd53ea5af9a3f182cd98d",
-                "SRR6109255_three_fastqs.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255_two_fastqs.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255_four_fastqs.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255_three_fastqs.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255_two_fastqs.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
+                "SRR6109255_three_fastqs.cons.filtered.bam:md5,70d82efd02a553b332e838d1a81f688e",
+                "SRR6109255_two_fastqs.cons.filtered.bam:md5,70d82efd02a553b332e838d1a81f688e",
+                "SRR6109255_four_fastqs.mapped.bam:md5,57c226b1e9764131dfeb56d5beaff880",
+                "SRR6109255_three_fastqs.mapped.bam:md5,761d54c3ebe4235f413f4ed4511eb75f",
+                "SRR6109255_two_fastqs.mapped.bam:md5,761d54c3ebe4235f413f4ed4511eb75f",
+                "SRR6109255_four_fastqs.grouped.bam:md5,ad9daa3084516d1ba8fa494b1bfd34ba",
+                "SRR6109255_three_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
+                "SRR6109255_two_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
+                "SRR6109255_four_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
+                "SRR6109255_three_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
+                "SRR6109255_two_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
                 "SRR6109255_four_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
                 "SRR6109255_three_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
                 "SRR6109255_two_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T16:43:13.055499317",
+        "timestamp": "2026-12-16T13:31:34.61583509",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

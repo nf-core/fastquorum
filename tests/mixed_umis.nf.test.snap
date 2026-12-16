@@ -4,17 +4,15 @@
             21,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -180,16 +178,16 @@
                 "SRR6109255_FIXED.correct-umis-metrics.txt:md5,0ea94cfef8bc0bac665f585a014f4181"
             ],
             [
-                "SRR6109255_FIXED.cons.unmapped.bam:md5,3cc5a3496539298b412c0e1e693c7a97",
-                "SRR6109255_RANDOM.cons.unmapped.bam:md5,561a32ede619dcb53f164c26e1709bbe",
-                "SRR6109255_FIXED.cons.filtered.bam:md5,3858853375f9334237f06d6ca190ad7b",
-                "SRR6109255_RANDOM.cons.filtered.bam:md5,427e89eae1321cd72cc2632de878410c",
-                "SRR6109255_FIXED.mapped.bam:md5,5f1603b2dcff8f1552a0ce8451f22353",
-                "SRR6109255_RANDOM.mapped.bam:md5,a219ae6f12290ffd81f51c30e8c87b8f",
-                "SRR6109255_FIXED.grouped.bam:md5,634e643e6126842c30f5a9aa6017466f",
-                "SRR6109255_RANDOM.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255_FIXED.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255_RANDOM.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
+                "SRR6109255_FIXED.cons.unmapped.bam:md5,48465262fba5b52647638546a7504e9e",
+                "SRR6109255_RANDOM.cons.unmapped.bam:md5,5a2445addea842e05c1d1188d10b5430",
+                "SRR6109255_FIXED.cons.filtered.bam:md5,ee92cacb3c3202b42c9f26d769b0878c",
+                "SRR6109255_RANDOM.cons.filtered.bam:md5,70d82efd02a553b332e838d1a81f688e",
+                "SRR6109255_FIXED.mapped.bam:md5,3a19b1059f85c7fb16cd36268020b14",
+                "SRR6109255_RANDOM.mapped.bam:md5,761d54c3ebe4235f413f4ed4511eb75f",
+                "SRR6109255_FIXED.grouped.bam:md5,5b97b972303b4fa4905850329447bb64",
+                "SRR6109255_RANDOM.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
+                "SRR6109255_FIXED.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
+                "SRR6109255_RANDOM.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
                 "SRR6109255_FIXED.corrected.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
                 "SRR6109255_FIXED.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "SRR6109255_FIXED.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
@@ -199,7 +197,7 @@
                 "WARN: UMI correction is enabled but groupreadsbyumi_strategy is 'Paired' with edits=1. Consider using 'Identity' or 'Paired' with edits=0 for corrected UMIs."
             ]
         ],
-        "timestamp": "2026-12-15T16:41:08.249009736",
+        "timestamp": "2026-12-16T13:30:19.137144669",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

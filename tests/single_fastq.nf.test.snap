@@ -128,17 +128,15 @@
             11,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLMOLECULARCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -241,16 +239,16 @@
                 "multiqc_general_stats.txt:md5,1cf542c985b723a510ae5a5da625ae04"
             ],
             [
-                "SRR6109255_one_fastq.cons.unmapped.bam:md5,9e7e25b8386b8110901424856bd78f93",
-                "SRR6109255_one_fastq.cons.filtered.bam:md5,f0b07fa6a9e7e9233a2f718322f52279",
-                "SRR6109255_one_fastq.mapped.bam:md5,16271daf418dc119ab56b75fccd27aa4",
-                "SRR6109255_one_fastq.grouped.bam:md5,ceae356136b07f77b0a1b0884674754",
-                "SRR6109255_one_fastq.mapped.bam:md5,3179d40099fdb5974f03afd2b8ea122f",
+                "SRR6109255_one_fastq.cons.unmapped.bam:md5,fde767b8b16da222d55e397142018b94",
+                "SRR6109255_one_fastq.cons.filtered.bam:md5,b93617f04c40fa60c2605c41ba20c2cc",
+                "SRR6109255_one_fastq.mapped.bam:md5,db825cf6c9fa62d9d89be738f8064e9b",
+                "SRR6109255_one_fastq.grouped.bam:md5,bf10d405a6be9992576258de5ed2e79f",
+                "SRR6109255_one_fastq.mapped.bam:md5,32eaab9c8b80cad43a0732f3318768b2",
                 "SRR6109255_one_fastq.unmapped.bam:md5,543d8baf606263e224aba6547bc60682"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T14:47:21.136987606",
+        "timestamp": "2026-12-16T13:41:02.737325193",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

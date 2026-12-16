@@ -30,7 +30,7 @@ include { getGenomeAttribute } from './subworkflows/local/utils_nfcore_fastquoru
 params.fasta = getGenomeAttribute('fasta')
 params.fasta_fai = getGenomeAttribute('fasta_fai')
 params.dict = getGenomeAttribute('dict')
-params.bwa = getGenomeAttribute('bwa')
+params.bwamem3 = getGenomeAttribute('bwamem3')
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -123,7 +123,7 @@ workflow NFCORE_FASTQUORUM {
     }
 
     // WORKFLOW: build indexes if needed
-    PREPARE_GENOME(fasta, params.bwa, params.dict, params.fasta_fai)
+    PREPARE_GENOME(fasta, params.bwamem3, params.dict, params.fasta_fai)
 
     // Gather built indices or get them from the params
     // Built from the fasta file:
@@ -133,16 +133,16 @@ workflow NFCORE_FASTQUORUM {
     fasta_fai = params.fasta_fai
         ? channel.fromPath(params.fasta_fai).map { it -> [[id: 'fai'], it] }.collect()
         : PREPARE_GENOME.out.fasta_fai
-    bwa = params.bwa
-        ? channel.fromPath(params.bwa).map { it -> [[id: 'bwa'], it] }.collect()
-        : PREPARE_GENOME.out.bwa
+    bwamem3 = params.bwamem3
+        ? channel.fromPath(params.bwamem3).map { it -> [[id: 'bwamem3'], it] }.collect()
+        : PREPARE_GENOME.out.bwamem3
     //
     // WORKFLOW: Run pipeline
     //
     FASTQUORUM(
         params,
         samplesheet,
-        bwa,
+        bwamem3,
         dict,
         fasta,
         fasta_fai,

@@ -5,14 +5,19 @@
         "https://github.com/nf-core/modules.git": {
             "modules": {
                 "nf-core": {
-                    "bwa/index": {
+                    "bwamem3/index": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "eaaf8f5b5ba8109409de9d5a8240f58a6002bd41",
                         "installed_by": ["modules"]
                     },
                     "fastqc": {
                         "branch": "master",
                         "git_sha": "18eb358065b06f2d3419e37383b002fe7db3da02",
+                        "installed_by": ["modules"]
+                    },
+                    "fgumi/runall": {
+                        "branch": "master",
+                        "git_sha": "7952a1fb5413f72d63d5d59e2a89141496bb96e0",
                         "installed_by": ["modules"]
                     },
                     "multiqc": {
@@ -33,6 +38,11 @@
                     "samtools/merge": {
                         "branch": "master",
                         "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "installed_by": ["modules"]
+                    },
+                    "samtools/sort": {
+                        "branch": "master",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     }
                 }

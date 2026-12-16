@@ -31,7 +31,7 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.bwa,
+                    workflow.out.bwamem3,
                     workflow.out.fasta_fai,
                     // dict holds the absolute fasta path: keep only the header line
                     path(workflow.out.dict[0][1]).readLines()[0],
@@ -64,7 +64,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.out.dict.size() == 0 },
                 { assert workflow.out.fasta_fai.size() == 0 },
-                { assert snapshot(workflow.out.bwa).match() }
+                { assert snapshot(workflow.out.bwamem3).match() }
             )
         }
     }

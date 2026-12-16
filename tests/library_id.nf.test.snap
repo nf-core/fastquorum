@@ -4,17 +4,15 @@
             16,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -149,19 +147,19 @@
                 "multiqc_general_stats.txt:md5,5f1a4cfd31df17a8648d8286d9961c65"
             ],
             [
-                "LIB_A1.cons.unmapped.bam:md5,3d1aee9cddd52592a0f20189b57441e8",
-                "LIB_A1.cons.filtered.bam:md5,e75be57ca85afa2cd420a7f3058c67ba",
-                "LIB_A1.mapped.bam:md5,d8388da62cb0064fd81fcdf57109eec8",
-                "LIB_A1.grouped.bam:md5,350feb9e5ba67d8cd3ad91b9cc7834a5",
-                "LIB_A1.1.mapped.bam:md5,133082d2c37831550813e0507775e4e5",
-                "LIB_A1.2.mapped.bam:md5,d0357fcbb0d00f9fa2d8a41436e6bfdc",
+                "LIB_A1.cons.unmapped.bam:md5,d59222cecec989db3a8b74695d157f50",
+                "LIB_A1.cons.filtered.bam:md5,c42841a56bf62dee70b4b11279659fc5",
+                "LIB_A1.mapped.bam:md5,c57ef28b7c86395bf45a521e7a2d3073",
+                "LIB_A1.grouped.bam:md5,188bc6871dd4f2054df1c16de9d8b914",
+                "LIB_A1.1.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
+                "LIB_A1.2.mapped.bam:md5,ad75360ad0ab9a130aa2763d5944793c",
                 "LIB_A1.1.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
                 "LIB_A1.2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771",
-                "LIB_A1.bam:md5,677cc8b5419a8814e4e2ad73c1611761"
+                "LIB_A1.bam:md5,ba1bea6260c4d7b9aa84a133809229bc"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T16:39:28.786340072",
+        "timestamp": "2026-12-16T13:29:19.922087534",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -172,17 +170,15 @@
             20,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -337,22 +333,22 @@
                 "multiqc_general_stats.txt:md5,3138e7965e2eb8c799cb55d72ace1df5"
             ],
             [
-                "LIB_A1.cons.unmapped.bam:md5,2e8adb66625aae4ab18145c27efee90f",
-                "LIB_A2.cons.unmapped.bam:md5,b06a445a63caa7ce7062bb4c525d33b2",
-                "LIB_A1.cons.filtered.bam:md5,a1a31a01ebfa0b2453d105ed9c44095",
-                "LIB_A2.cons.filtered.bam:md5,e3ccd488e1aab251e134a630cb612a45",
-                "LIB_A1.mapped.bam:md5,d03a88d29721c27cd78dcc2f1b80ea27",
-                "LIB_A2.mapped.bam:md5,c7cb3336fd4442dc9dbf9b721e116b96",
-                "LIB_A1.grouped.bam:md5,9f794305841a98d71a43190ad6dd7e2e",
-                "LIB_A2.grouped.bam:md5,130a1f1e4b6596c262d982fa0845c521",
-                "LIB_A1.mapped.bam:md5,133082d2c37831550813e0507775e4e5",
-                "LIB_A2.mapped.bam:md5,d0357fcbb0d00f9fa2d8a41436e6bfdc",
+                "LIB_A1.cons.unmapped.bam:md5,73d33cafcbb1f27b0965e2f003cb896b",
+                "LIB_A2.cons.unmapped.bam:md5,1805e73a19cdf1d3970bb326568062c9",
+                "LIB_A1.cons.filtered.bam:md5,8af7db5499147b20d9546b17d4321a96",
+                "LIB_A2.cons.filtered.bam:md5,b835757d3551cb795b903414a35c3e63",
+                "LIB_A1.mapped.bam:md5,a4c9551ed7aaa3b28e9ec4949e928198",
+                "LIB_A2.mapped.bam:md5,405f558eeac0780639f269930eba21e9",
+                "LIB_A1.grouped.bam:md5,9ef3e90ee71da4566063b767889be0ab",
+                "LIB_A2.grouped.bam:md5,8bd09c072fdb66bd5c03ededca67d51b",
+                "LIB_A1.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
+                "LIB_A2.mapped.bam:md5,ad75360ad0ab9a130aa2763d5944793c",
                 "LIB_A1.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
                 "LIB_A2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T16:37:44.375263939",
+        "timestamp": "2026-12-16T13:28:17.30040062",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

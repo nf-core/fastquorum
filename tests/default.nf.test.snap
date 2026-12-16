@@ -4,17 +4,15 @@
             12,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -136,16 +134,16 @@
                 "multiqc_general_stats.txt:md5,bf18b4fa22cd15f42261ee2b2b9fb788"
             ],
             [
-                "SRR6109255.cons.unmapped.bam:md5,561a32ede619dcb53f164c26e1709bbe",
-                "SRR6109255.cons.filtered.bam:md5,427e89eae1321cd72cc2632de878410c",
-                "SRR6109255.mapped.bam:md5,a219ae6f12290ffd81f51c30e8c87b8f",
-                "SRR6109255.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
+                "SRR6109255.cons.unmapped.bam:md5,5a2445addea842e05c1d1188d10b5430",
+                "SRR6109255.cons.filtered.bam:md5,70d82efd02a553b332e838d1a81f688e",
+                "SRR6109255.mapped.bam:md5,761d54c3ebe4235f413f4ed4511eb75f",
+                "SRR6109255.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
+                "SRR6109255.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
                 "SRR6109255.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T16:31:33.872825089",
+        "timestamp": "2026-12-16T13:25:44.768070626",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

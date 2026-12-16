@@ -34,7 +34,7 @@ On release, automated continuous integration tests run the pipeline on a full-si
 
 1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
 2. Fastq to BAM, extracting UMIs ([`fgbio FastqToBam`](http://fulcrumgenomics.github.io/fgbio/tools/latest/FastqToBam.html))
-3. Align ([`bwa mem`](https://github.com/lh3/bwa)), reformat ([`fgbio ZipperBam`](http://fulcrumgenomics.github.io/fgbio/tools/latest/ZipperBam.html)), and template-coordinate sort ([`samtools sort`](http://www.htslib.org/doc/samtools.html))
+3. Align ([`bwa-mem3`](https://github.com/fg-labs/bwa-mem3)), reformat and template-coordinate sort ([`fgumi runall`](https://github.com/fulcrumgenomics/fgumi))
 4. Group reads by UMI ([`fgbio GroupReadsByUmi`](http://fulcrumgenomics.github.io/fgbio/tools/latest/GroupReadsByUmi.html))
 5. Call consensus reads
    1. For [Duplex-Sequencing][duplex-seq-link] data
@@ -42,7 +42,7 @@ On release, automated continuous integration tests run the pipeline on a full-si
       2. Collect duplex sequencing specific metrics ([`fgbio CollectDuplexSeqMetrics`](http://fulcrumgenomics.github.io/fgbio/tools/latest/CollectDuplexSeqMetrics.html))
    2. For non-Duplex-Sequencing data:
       1. Call molecular consensus reads ([`fgbio CallMolecularConsensusReads`](http://fulcrumgenomics.github.io/fgbio/tools/latest/CallMolecularConsensusReads.html))
-6. Align ([`bwa mem`](https://github.com/lh3/bwa))
+6. Align ([`bwa-mem3`](https://github.com/fg-labs/bwa-mem3)) and reformat ([`fgumi runall`](https://github.com/fulcrumgenomics/fgumi))
 7. Filter consensus reads ([`fgbio FilterConsensusReads`](http://fulcrumgenomics.github.io/fgbio/tools/latest/FilterConsensusReads.html))
 8. Present QC ([`MultiQC`](http://multiqc.info/))
 

@@ -1,20 +1,18 @@
 {
     "-profile test --mode ht": {
         "content": [
-            11,
+            12,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLANDFILTERDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -36,6 +34,9 @@
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
+                },
+                "SORT_CONSENSUS_BAM": {
+                    "samtools": "1.25"
                 }
             },
             [
@@ -128,15 +129,15 @@
                 "multiqc_general_stats.txt:md5,bf18b4fa22cd15f42261ee2b2b9fb788"
             ],
             [
-                "SRR6109255.cons.filtered.bam:md5,4eb397725a4ce83ae0d7078d9f99ffbe",
-                "SRR6109255.mapped.bam:md5,db024b460d724690c892bfa661bb7fcf",
-                "SRR6109255.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
+                "SRR6109255.cons.filtered.bam:md5,5afc16f6f5da9a82f17dd2567cbe68e3",
+                "SRR6109255.mapped.bam:md5,7488997cf27364ab416beb0c4ac14ae8",
+                "SRR6109255.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
+                "SRR6109255.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
                 "SRR6109255.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T17:09:23.785669324",
+        "timestamp": "2026-12-16T13:27:01.760400456",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
