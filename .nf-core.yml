@@ -13,6 +13,7 @@ lint:
     - assets/nf-core-fastquorum_logo_light.png
     - docs/images/nf-core-fastquorum_logo_dark.png
     - docs/images/Fulcrum.svg
+  nf_test_content: false
   template_strings: false
 nf_core_version: 4.2.2
 repository_type: pipeline

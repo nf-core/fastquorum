@@ -67,14 +67,15 @@ Once you have made your changes, run the pipeline with nf-test to test them loca
 For additional information, use the `--verbose` flag to view the Nextflow console log output.
 
 ```bash
-nf-test test --tag test --profile +docker --verbose
+nf-test test --tag pipeline --profile +docker --verbose
 ```
 
-If you have added new functionality, ensure you update the test assertions in the `.nf.test` files in the `tests/` directory.
-Update the snapshots with the following command:
+Each `tests/*.nf.test` file lists scenarios: a name, the `params` to run with, and optional flags (`failure`, `stub`, `snapshot_include`).
+`tests/lib/UTILS.groovy` runs every scenario and snapshots its task count, software versions, output file names, stable file contents, BAM read checksums and warnings.
+If you have added new functionality, add a scenario for it, then update the snapshots with the following command:
 
 ```bash
-nf-test test --tag test --profile +docker --verbose --update-snapshots
+nf-test test --tag pipeline --profile +docker --verbose --update-snapshot
 ```
 
 > [!NOTE]

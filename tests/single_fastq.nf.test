@@ -1,0 +1,28 @@
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+
+    def test_scenario = [
+        [
+            name: "-profile test --input samplesheet.single_fastq.csv --duplex_seq false",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.single_fastq.csv',
+                duplex_seq: false,
+            ],
+        ],
+        [
+            name: "-profile test --input samplesheet.single_fastq.csv --duplex_seq false --mode ht",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.single_fastq.csv',
+                duplex_seq: false,
+                mode: 'ht',
+            ],
+        ],
+    ]
+
+    // Generate tests for each scenario
+    test_scenario.each { scenario ->
+        test(scenario.name, UTILS.getTest(scenario))
+    }
+}

@@ -1,0 +1,325 @@
+{
+    "-profile test --input samplesheet.nonrandom.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0": {
+        "content": [
+            13,
+            {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwa": "0.7.18-r1243-dirty",
+                    "fgbio": "2.5.21",
+                    "samtools": "1.21"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwa": "0.7.18-r1243-dirty",
+                    "fgbio": "2.5.21",
+                    "samtools": "1.21"
+                },
+                "BWAMEM1_INDEX": {
+                    "bwa": "0.7.19-r1273"
+                },
+                "CALLDDUPLEXCONSENSUSREADS": {
+                    "fgbio": "2.5.21"
+                },
+                "COLLECTDUPLEXSEQMETRICS": {
+                    "fgbio": "2.5.21"
+                },
+                "CORRECTUMIS": {
+                    "fgbio": "2.5.21"
+                },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
+                },
+                "FASTQTOBAM": {
+                    "fgbio": "2.5.21"
+                },
+                "FILTERCONSENSUSREADS": {
+                    "fgbio": "2.5.21",
+                    "samtools": "1.21"
+                },
+                "GROUPREADSBYUMI": {
+                    "fgbio": "2.5.21"
+                },
+                "SAMTOOLS_DICT": {
+                    "samtools": "1.23.1"
+                },
+                "SAMTOOLS_FAIDX": {
+                    "samtools": "1.23.1"
+                }
+            },
+            [
+                "consensus_calling",
+                "consensus_calling/called",
+                "consensus_calling/called/SRR6109255",
+                "consensus_calling/called/SRR6109255/SRR6109255.cons.unmapped.bam",
+                "consensus_filtering",
+                "consensus_filtering/filtered",
+                "consensus_filtering/filtered/SRR6109255",
+                "consensus_filtering/filtered/SRR6109255/SRR6109255.cons.filtered.bam",
+                "consensus_filtering/filtered/SRR6109255/SRR6109255.cons.filtered.bam.bai",
+                "filtering",
+                "filtering/align_consensus_bam",
+                "filtering/align_consensus_bam/SRR6109255",
+                "filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam",
+                "grouping",
+                "grouping/groupreadsbyumi",
+                "grouping/groupreadsbyumi/SRR6109255",
+                "grouping/groupreadsbyumi/SRR6109255/SRR6109255.grouped-family-sizes.txt",
+                "grouping/groupreadsbyumi/SRR6109255/SRR6109255.grouped.bam",
+                "metrics",
+                "metrics/duplex_seq",
+                "metrics/duplex_seq/SRR6109255",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_family_sizes.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_qc.pdf",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_umi_counts.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_yield_metrics.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.family_sizes.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.umi_counts.txt",
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/fastqc-status-check-heatmap.txt",
+                "multiqc/multiqc_data/fastqc_adapter_content_plot.txt",
+                "multiqc/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
+                "multiqc/multiqc_data/fastqc_per_base_n_content_plot.txt",
+                "multiqc/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
+                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
+                "multiqc/multiqc_data/fastqc_sequence_counts_plot.txt",
+                "multiqc/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
+                "multiqc/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/multiqc_data/fgbio-groupreadsbyumi-plot_Counts.txt",
+                "multiqc/multiqc_data/fgbio-groupreadsbyumi-plot_Percentages.txt",
+                "multiqc/multiqc_data/fgbio_umi.txt",
+                "multiqc/multiqc_data/fgbio_umi_normed.txt",
+                "multiqc/multiqc_data/llms-full.txt",
+                "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_citations.txt",
+                "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nf_core_fastquorum_software_mqc_versions.yml",
+                "preprocessing",
+                "preprocessing/align_raw_bam",
+                "preprocessing/align_raw_bam/SRR6109255",
+                "preprocessing/align_raw_bam/SRR6109255/SRR6109255.mapped.bam",
+                "preprocessing/correctumis",
+                "preprocessing/correctumis/SRR6109255",
+                "preprocessing/correctumis/SRR6109255/SRR6109255.correct-umis-metrics.txt",
+                "preprocessing/correctumis/SRR6109255/SRR6109255.corrected.bam",
+                "preprocessing/correctumis/SRR6109255/SRR6109255.rejected.bam",
+                "preprocessing/fastqc",
+                "preprocessing/fastqc/SRR6109255",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_1_fastqc.html",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_1_fastqc.zip",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_2_fastqc.html",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_2_fastqc.zip",
+                "preprocessing/fastqtobam",
+                "preprocessing/fastqtobam/SRR6109255",
+                "preprocessing/fastqtobam/SRR6109255/SRR6109255.unmapped.bam"
+            ],
+            [
+                "SRR6109255.grouped-family-sizes.txt:md5,578f2e60347035a1fe2acaf45447f69c",
+                "SRR6109255.duplex_seq_metrics.duplex_family_sizes.txt:md5,0b5fac7a68ebab58382e1ddfd52a3cbe",
+                "SRR6109255.duplex_seq_metrics.duplex_umi_counts.txt:md5,a8a937ad68b637dee484bde1c3eb3358",
+                "SRR6109255.duplex_seq_metrics.duplex_yield_metrics.txt:md5,072365f5aaaca2fb2788734a2c6a1846",
+                "SRR6109255.duplex_seq_metrics.family_sizes.txt:md5,04b285907249b66651d48a6d09f65285",
+                "SRR6109255.duplex_seq_metrics.umi_counts.txt:md5,81a663630683df520ee9a2728dcc1df8",
+                "fastqc-status-check-heatmap.txt:md5,2cf4d07e21205a006272c2a46da20923",
+                "fastqc_adapter_content_plot.txt:md5,c5fe76f07db9be45a042b2d189d38789",
+                "fastqc_overrepresented_sequences_plot.txt:md5,1910fa1d88c575548d62fde41b780877",
+                "fastqc_per_base_n_content_plot.txt:md5,7ec82023767c84d7e00e65119c6cd799",
+                "fastqc_per_base_sequence_quality_plot.txt:md5,475d822fd1c5ae49c3842bd97a7b5aaa",
+                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,b6bda992e76da4b0141d649504623933",
+                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,7a630d495901e9b3cee5694cfb8b8afa",
+                "fastqc_per_sequence_quality_scores_plot.txt:md5,1f64c8301343bd1334da4a500172a8d2",
+                "fastqc_sequence_counts_plot.txt:md5,9ec4048a4993db273cb82df3c28d74e1",
+                "fastqc_sequence_duplication_levels_plot.txt:md5,8afcce28cc078236bced8c1907404491",
+                "fgbio-groupreadsbyumi-plot_Counts.txt:md5,4b60d2681bef18c411c200648331f52c",
+                "fgbio-groupreadsbyumi-plot_Percentages.txt:md5,bcde07154f25e398570b2bdb62029b42",
+                "fgbio_umi.txt:md5,be1d74dfe7a54023fc9986d2d5b8b660",
+                "fgbio_umi_normed.txt:md5,4c945b514cf65495413247aadecac34b",
+                "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
+                "multiqc_fastqc.txt:md5,f1b821a34d3da02439c47b522620906b",
+                "multiqc_general_stats.txt:md5,bdd9c7159e79e48c96d98857b77f7102",
+                "SRR6109255.correct-umis-metrics.txt:md5,0ea94cfef8bc0bac665f585a014f4181"
+            ],
+            [
+                "SRR6109255.cons.unmapped.bam:md5,3cc5a3496539298b412c0e1e693c7a97",
+                "SRR6109255.cons.filtered.bam:md5,3858853375f9334237f06d6ca190ad7b",
+                "SRR6109255.mapped.bam:md5,5f1603b2dcff8f1552a0ce8451f22353",
+                "SRR6109255.grouped.bam:md5,634e643e6126842c30f5a9aa6017466f",
+                "SRR6109255.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
+                "SRR6109255.corrected.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
+                "SRR6109255.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "SRR6109255.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
+            ],
+            "No warnings"
+        ],
+        "timestamp": "2026-12-15T16:52:11.102145197",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "-profile test --input samplesheet.nonrandom.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0 --mode ht": {
+        "content": [
+            12,
+            {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwa": "0.7.18-r1243-dirty",
+                    "fgbio": "2.5.21",
+                    "samtools": "1.21"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwa": "0.7.18-r1243-dirty",
+                    "fgbio": "2.5.21",
+                    "samtools": "1.21"
+                },
+                "BWAMEM1_INDEX": {
+                    "bwa": "0.7.19-r1273"
+                },
+                "CALLANDFILTERDUPLEXCONSENSUSREADS": {
+                    "fgbio": "2.5.21"
+                },
+                "COLLECTDUPLEXSEQMETRICS": {
+                    "fgbio": "2.5.21"
+                },
+                "CORRECTUMIS": {
+                    "fgbio": "2.5.21"
+                },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
+                },
+                "FASTQTOBAM": {
+                    "fgbio": "2.5.21"
+                },
+                "GROUPREADSBYUMI": {
+                    "fgbio": "2.5.21"
+                },
+                "SAMTOOLS_DICT": {
+                    "samtools": "1.23.1"
+                },
+                "SAMTOOLS_FAIDX": {
+                    "samtools": "1.23.1"
+                }
+            },
+            [
+                "consensus_filtering",
+                "consensus_filtering/filtered",
+                "consensus_filtering/filtered/SRR6109255",
+                "consensus_filtering/filtered/SRR6109255/SRR6109255.cons.filtered.bam",
+                "filtering",
+                "filtering/align_consensus_bam",
+                "filtering/align_consensus_bam/SRR6109255",
+                "filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam",
+                "filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam.bai",
+                "grouping",
+                "grouping/groupreadsbyumi",
+                "grouping/groupreadsbyumi/SRR6109255",
+                "grouping/groupreadsbyumi/SRR6109255/SRR6109255.grouped-family-sizes.txt",
+                "grouping/groupreadsbyumi/SRR6109255/SRR6109255.grouped.bam",
+                "metrics",
+                "metrics/duplex_seq",
+                "metrics/duplex_seq/SRR6109255",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_family_sizes.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_qc.pdf",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_umi_counts.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.duplex_yield_metrics.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.family_sizes.txt",
+                "metrics/duplex_seq/SRR6109255/SRR6109255.duplex_seq_metrics.umi_counts.txt",
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/fastqc-status-check-heatmap.txt",
+                "multiqc/multiqc_data/fastqc_adapter_content_plot.txt",
+                "multiqc/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
+                "multiqc/multiqc_data/fastqc_per_base_n_content_plot.txt",
+                "multiqc/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
+                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
+                "multiqc/multiqc_data/fastqc_sequence_counts_plot.txt",
+                "multiqc/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
+                "multiqc/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/multiqc_data/fgbio-groupreadsbyumi-plot_Counts.txt",
+                "multiqc/multiqc_data/fgbio-groupreadsbyumi-plot_Percentages.txt",
+                "multiqc/multiqc_data/fgbio_umi.txt",
+                "multiqc/multiqc_data/fgbio_umi_normed.txt",
+                "multiqc/multiqc_data/llms-full.txt",
+                "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_citations.txt",
+                "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nf_core_fastquorum_software_mqc_versions.yml",
+                "preprocessing",
+                "preprocessing/align_raw_bam",
+                "preprocessing/align_raw_bam/SRR6109255",
+                "preprocessing/align_raw_bam/SRR6109255/SRR6109255.mapped.bam",
+                "preprocessing/correctumis",
+                "preprocessing/correctumis/SRR6109255",
+                "preprocessing/correctumis/SRR6109255/SRR6109255.correct-umis-metrics.txt",
+                "preprocessing/correctumis/SRR6109255/SRR6109255.corrected.bam",
+                "preprocessing/correctumis/SRR6109255/SRR6109255.rejected.bam",
+                "preprocessing/fastqc",
+                "preprocessing/fastqc/SRR6109255",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_1_fastqc.html",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_1_fastqc.zip",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_2_fastqc.html",
+                "preprocessing/fastqc/SRR6109255/SRR6109255_2_fastqc.zip",
+                "preprocessing/fastqtobam",
+                "preprocessing/fastqtobam/SRR6109255",
+                "preprocessing/fastqtobam/SRR6109255/SRR6109255.unmapped.bam"
+            ],
+            [
+                "SRR6109255.grouped-family-sizes.txt:md5,578f2e60347035a1fe2acaf45447f69c",
+                "SRR6109255.duplex_seq_metrics.duplex_family_sizes.txt:md5,0b5fac7a68ebab58382e1ddfd52a3cbe",
+                "SRR6109255.duplex_seq_metrics.duplex_umi_counts.txt:md5,a8a937ad68b637dee484bde1c3eb3358",
+                "SRR6109255.duplex_seq_metrics.duplex_yield_metrics.txt:md5,072365f5aaaca2fb2788734a2c6a1846",
+                "SRR6109255.duplex_seq_metrics.family_sizes.txt:md5,04b285907249b66651d48a6d09f65285",
+                "SRR6109255.duplex_seq_metrics.umi_counts.txt:md5,81a663630683df520ee9a2728dcc1df8",
+                "fastqc-status-check-heatmap.txt:md5,2cf4d07e21205a006272c2a46da20923",
+                "fastqc_adapter_content_plot.txt:md5,c5fe76f07db9be45a042b2d189d38789",
+                "fastqc_overrepresented_sequences_plot.txt:md5,1910fa1d88c575548d62fde41b780877",
+                "fastqc_per_base_n_content_plot.txt:md5,7ec82023767c84d7e00e65119c6cd799",
+                "fastqc_per_base_sequence_quality_plot.txt:md5,475d822fd1c5ae49c3842bd97a7b5aaa",
+                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,b6bda992e76da4b0141d649504623933",
+                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,7a630d495901e9b3cee5694cfb8b8afa",
+                "fastqc_per_sequence_quality_scores_plot.txt:md5,1f64c8301343bd1334da4a500172a8d2",
+                "fastqc_sequence_counts_plot.txt:md5,9ec4048a4993db273cb82df3c28d74e1",
+                "fastqc_sequence_duplication_levels_plot.txt:md5,8afcce28cc078236bced8c1907404491",
+                "fgbio-groupreadsbyumi-plot_Counts.txt:md5,4b60d2681bef18c411c200648331f52c",
+                "fgbio-groupreadsbyumi-plot_Percentages.txt:md5,bcde07154f25e398570b2bdb62029b42",
+                "fgbio_umi.txt:md5,be1d74dfe7a54023fc9986d2d5b8b660",
+                "fgbio_umi_normed.txt:md5,4c945b514cf65495413247aadecac34b",
+                "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
+                "multiqc_fastqc.txt:md5,f1b821a34d3da02439c47b522620906b",
+                "multiqc_general_stats.txt:md5,bdd9c7159e79e48c96d98857b77f7102",
+                "SRR6109255.correct-umis-metrics.txt:md5,0ea94cfef8bc0bac665f585a014f4181"
+            ],
+            [
+                "SRR6109255.cons.filtered.bam:md5,f6a7fdbfb295daa024e34408b48220f4",
+                "SRR6109255.mapped.bam:md5,6e34784cfe69af20a67185adc184ab4e",
+                "SRR6109255.grouped.bam:md5,634e643e6126842c30f5a9aa6017466f",
+                "SRR6109255.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
+                "SRR6109255.corrected.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
+                "SRR6109255.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "SRR6109255.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
+            ],
+            "No warnings"
+        ],
+        "timestamp": "2026-12-15T16:53:39.337767409",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    }
+}

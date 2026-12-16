@@ -3,10 +3,7 @@
 //
 
 // Initialize channels based on params or indices that were just built
-// For all modules here:
-// A when clause condition is defined in the conf/modules.config to determine if the module should be run
-// Condition is based on params.step and params.tools
-// If and extra condition exists, it's specified in comments
+// Each index is built only when its path is not given
 
 include { BWA_INDEX as BWAMEM1_INDEX } from '../../../modules/nf-core/bwa/index/main'
 include { SAMTOOLS_FAIDX } from '../../../modules/nf-core/samtools/faidx/main'
@@ -14,15 +11,17 @@ include { SAMTOOLS_DICT } from '../../../modules/nf-core/samtools/dict/main'
 
 workflow PREPARE_GENOME {
     take:
-    fasta // channel: [mandatory] fasta
+    fasta           // channel: [mandatory] fasta
+    given_bwa       // path: [optional] bwa index
+    given_dict      // path: [optional] dict
+    given_fasta_fai // path: [optional] fasta index
 
     main:
     versions = channel.empty()
 
-    BWAMEM1_INDEX(fasta)
-    // If aligner is bwa-mem
-    SAMTOOLS_FAIDX(fasta.map { meta, f -> [meta, f, []] }, false)
-    SAMTOOLS_DICT(fasta)
+    BWAMEM1_INDEX(fasta.filter { !given_bwa })
+    SAMTOOLS_FAIDX(fasta.filter { !given_fasta_fai }.map { meta, f -> [meta, f, []] }, false)
+    SAMTOOLS_DICT(fasta.filter { !given_dict })
 
     emit:
     bwa = BWAMEM1_INDEX.out.index.collect() // path: bwa/*

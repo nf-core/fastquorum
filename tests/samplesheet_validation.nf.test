@@ -1,0 +1,96 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+
+    def test_scenario = [
+        [
+            name: "-profile test -stub --input samplesheet.library_id_partial.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.library_id_partial.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'if library_id is provided for any row of a sample',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.library_id_cross_sample.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.library_id_cross_sample.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'is used for multiple samples',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.id_collision.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.id_collision.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'maps to multiple samples',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.lane_partial.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.lane_partial.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'if lane is provided for any run',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.flowcell_partial.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.flowcell_partial.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'if flowcell is provided for any run',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.duplicate_flowcell_lane.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.duplicate_flowcell_lane.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'pairs must be unique within a library',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.multi_run_no_metadata.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.multi_run_no_metadata.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'must provide lane and/or flowcell',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.invalid_umi_file.csv",
+            params: [
+                input: "${projectDir}/tests/data/samplesheet.invalid_umi_file.csv",
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'must have the same umi_file',
+        ],
+        [
+            name: "-profile test -stub --input samplesheet.tiny.invalid_read_structure.csv",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.tiny.invalid_read_structure.csv',
+            ],
+            failure: true,
+            stub: true,
+            snapshot_include: 'Read structure',
+        ],
+    ]
+
+    // Generate tests for each scenario
+    test_scenario.each { scenario ->
+        test(scenario.name, UTILS.getTest(scenario))
+    }
+}

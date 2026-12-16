@@ -1,0 +1,57 @@
+{
+    "sarscov2 - build all indexes": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "genome"
+                    },
+                    [
+                        "genome.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",
+                        "genome.ann:md5,c32e11f6c859f166c7525a9c1d583567",
+                        "genome.bwt:md5,0469c30a1e239dd08f68afe66fde99da",
+                        "genome.pac:md5,983e3d2cd6f36e2546e6d25a0da78d66",
+                        "genome.sa:md5,ab3952cabf026b48cd3eb5bccbb636d1"
+                    ]
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "genome"
+                    },
+                    "genome.fasta.fai:md5,9da2a56e2853dc8c0b86a9e7229c9fe5"
+                ]
+            ],
+            "@HD\tVN:1.0\tSO:unsorted"
+        ],
+        "timestamp": "2026-12-15T17:05:47.442526798",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "sarscov2 - dict and fasta_fai given": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "genome"
+                    },
+                    [
+                        "genome.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",
+                        "genome.ann:md5,c32e11f6c859f166c7525a9c1d583567",
+                        "genome.bwt:md5,0469c30a1e239dd08f68afe66fde99da",
+                        "genome.pac:md5,983e3d2cd6f36e2546e6d25a0da78d66",
+                        "genome.sa:md5,ab3952cabf026b48cd3eb5bccbb636d1"
+                    ]
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-15T17:05:53.719226578",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    }
+}

@@ -123,7 +123,7 @@ workflow NFCORE_FASTQUORUM {
     }
 
     // WORKFLOW: build indexes if needed
-    PREPARE_GENOME(fasta)
+    PREPARE_GENOME(fasta, params.bwa, params.dict, params.fasta_fai)
 
     // Gather built indices or get them from the params
     // Built from the fasta file:

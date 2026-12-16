@@ -1,0 +1,29 @@
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+
+    def test_scenario = [
+        [
+            name: "-profile test --input samplesheet.nonrandom_multi_lanes.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.nonrandom_multi_lanes.csv',
+                groupreadsbyumi_strategy: 'Paired',
+                groupreadsbyumi_edits: 0,
+            ],
+        ],
+        [
+            name: "-profile test --input samplesheet.nonrandom_multi_lanes_with_metadata.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0",
+            params: [
+                input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.nonrandom_multi_lanes_with_metadata.csv',
+                groupreadsbyumi_strategy: 'Paired',
+                groupreadsbyumi_edits: 0,
+            ],
+        ],
+    ]
+
+    // Generate tests for each scenario
+    test_scenario.each { scenario ->
+        test(scenario.name, UTILS.getTest(scenario))
+    }
+}
