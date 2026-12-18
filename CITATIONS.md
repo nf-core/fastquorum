@@ -10,9 +10,11 @@
 
 ## Pipeline tools
 
-- [Bwa](https://doi.org/10.48550/arXiv.1303.3997)
+- [BWA-MEM](https://doi.org/10.48550/arXiv.1303.3997)
 
   > Li H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv. 2013 May 26. doi: 10.48550/arXiv.1303.3997
+
+- [BWA-MEM3](https://github.com/fg-labs/bwa-mem3)
 
 - [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 
@@ -21,6 +23,8 @@
 - [FGBio](https://github.com/fulcrumgenomics/fgbio)
 
   > Homer N, Fennell T, et al. (2024). fulcrumgenomics/fgbio: Release 2.2.1 (2.2.1). Zenodo. https://doi.org/10.5281/zenodo.10456901
+
+- [fgumi](https://github.com/fulcrumgenomics/fgumi)
 
 - [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
 

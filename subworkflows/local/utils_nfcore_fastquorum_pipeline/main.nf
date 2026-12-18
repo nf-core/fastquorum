@@ -181,6 +181,10 @@ workflow PIPELINE_COMPLETION {
 //
 def validateInputParameters() {
     genomeExistsError()
+    // `--bwa` (a bwa index) was replaced by `--bwamem3`: fail rather than silently building a new index
+    if (params.containsKey('bwa')) {
+        error("The `--bwa` parameter was removed: the pipeline now aligns with bwa-mem3. Use `--bwamem3` with the directory of a BWA-MEM3 index (or a `bwa-mem2 index` 2.1+ index), or omit it to build one.")
+    }
 }
 
 // Validates channels from input samplesheet _before_ grouping by the sample identifier
@@ -370,10 +374,11 @@ def toolCitationText() {
     // Uncomment function in methodsDescriptionText to render in MultiQC report
     def citation_text = [
         "Tools used in the workflow included:",
-        "BWA (Li 2013)",
+        "BWA-MEM3 (https://github.com/fg-labs/bwa-mem3), based on BWA-MEM (Li 2013),",
         "FastQC (Andrews 2010),",
-        "FGBio (doi: 10.5281/zenodo.10456900)",
-        "MultiQC (Ewels et al. 2016)",
+        "FGBio (doi: 10.5281/zenodo.10456900),",
+        "fgumi (https://github.com/fulcrumgenomics/fgumi),",
+        "MultiQC (Ewels et al. 2016),",
         "SAMtools (Li 2009)",
         ".",
     ].join(' ').trim()
@@ -385,9 +390,11 @@ def toolBibliographyText() {
     // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "<li>Author (2023) Pub name, Journal, DOI</li>" : "",
     // Uncomment function in methodsDescriptionText to render in MultiQC report
     def reference_text = [
-        "<li>Li H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv. 2013 May 26. doi: 10.48550/arXiv.1303.3997<li>",
+        "<li>Li H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv. 2013 May 26. doi: 10.48550/arXiv.1303.3997</li>",
+        "<li>BWA-MEM3, URL: https://github.com/fg-labs/bwa-mem3</li>",
         "<li>Andrews S, (2010) FastQC, URL: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/</li>",
         "<li>Homer N, Fennell T, et al. (2024). fulcrumgenomics/fgbio: Release 2.2.1 (2.2.1). Zenodo. https://doi.org/10.5281/zenodo.10456901</li>",
+        "<li>fgumi, URL: https://github.com/fulcrumgenomics/fgumi</li>",
         "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics , 32(19), 3047–3048. doi: /10.1093/bioinformatics/btw354</li>",
         "<li>Li H, Handsaker B, Wysoker A, Fennell T, Ruan J, Homer N, Marth G, Abecasis G, Durbin R; 1000 Genome Project Data Processing Subgroup. The Sequence Alignment/Map format and SAMtools. Bioinformatics. 2009 Aug 15;25(16):2078-9. doi: 10.1093/bioinformatics/btp352. Epub 2009 Jun 8. PubMed PMID: 19505943; PubMed Central PMCID: PMC2723002.</li>",
     ].join(' ').trim()

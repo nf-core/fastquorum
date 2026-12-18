@@ -40,7 +40,7 @@ class UTILS {
 
         if (!scenario.stub) {
             assertion.add(stable_content.isEmpty() ? 'No stable content' : stable_content)
-            assertion.add(bam_files.isEmpty() ? 'No BAM files' : bam_files.collect { file -> file.name + ":md5," + bam(file.toString()).readsMD5 })
+            assertion.add(bam_files.isEmpty() ? 'No BAM files' : bam_files.collect { file -> file.name + ":md5," + bam(file.toString()).samLinesMD5 })
         }
 
         // Capture WARN lines from stdout and stderr, plus the lines matching snapshot_include

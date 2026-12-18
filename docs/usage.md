@@ -230,7 +230,7 @@ This FASTA can then be specified to the workflow with the `--fasta` parameter.
 
 #### Indices
 
-By default, BWA indices are generated dynamically by the workflow.
+By default, BWA-MEM3 indices are generated dynamically by the workflow.
 Since indexing is an expensive process in time and resources you should ensure that it is only done once, by retaining the indices generated from each batch of reference files:
 
 - the `--save_reference` parameter will save your indices in your results directory
@@ -240,7 +240,11 @@ Once you have the indices from a workflow run you should save them somewhere cen
 - the `--fasta` parameter specifies the path to the genome FASTA
 - the `--dict` parameter specifies the path to the genome sequence dictionary (see `samtools dict`)
 - the `--fasta_fai` parameter specifies the path to the genome FASTA index (see `samtools faidx`)
-- the `--bwa` parameter specifies the path to the directory containing the BWA index
+- the `--bwamem3` parameter specifies the path to the directory containing the BWA-MEM3 index
+
+BWA-MEM3 also reads indices built with `bwa-mem2 index` 2.1 or later, but not those built with `bwa index`.
+Building the BWA-MEM3 index of a human genome needs about 72 GB of memory, and the indexing task requests about 90 GB (280 MB per 10 MB of FASTA): `--genome GATK.GRCh38` provides one, the other iGenomes references do not.
+The `GATK.GRCh38` index includes the ALT contigs file (`.alt`), so BWA-MEM3 maps ALT-aware, as in the GATK best practices: hits to the primary assembly are kept primary, and mapping qualities in ALT and HLA regions differ from those of an index without ALT contigs.
 
 ### iGenomes (not recommended)
 
