@@ -45,7 +45,12 @@ workflow FASTQUORUM {
     main:
 
     ch_multiqc_files = channel.empty()
-    ch_reference = ch_fasta.combine(ch_fasta_fai).combine(ch_dict).map { meta, fasta, _meta2, fai, _meta3, dict -> [meta, fasta, fai, dict] }.collect()
+    ch_reference = ch_fasta.combine(ch_fasta_fai).combine(ch_dict)
+        .map { meta, fasta, _meta2, fai, _meta3, dict ->
+            checkReferenceCount(fai)
+            [meta, fasta, fai, dict]
+        }
+        .collect()
 
     //
     // MODULE: Run FastQC
@@ -275,4 +280,20 @@ workflow FASTQUORUM {
 
     emit:
     multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    FUNCTIONS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+// fgumi sort (0.9.0) keeps 16 bits of the reference index in its template-coordinate sort key, so references past
+// the 65,536th interleave with earlier ones and GroupReadsByUmi splits UMI families. Remove once fgumi is fixed.
+def checkReferenceCount(fai) {
+    def max_references = 65536
+    def n_references = fai.countLines()
+    if (n_references > max_references) {
+        error("The reference has ${n_references} sequences: at most ${max_references} are supported until fgumi sort supports more.")
+    }
 }

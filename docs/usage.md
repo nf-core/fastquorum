@@ -243,7 +243,8 @@ Once you have the indices from a workflow run you should save them somewhere cen
 - the `--bwamem3` parameter specifies the path to the directory containing the BWA-MEM3 index
 
 BWA-MEM3 also reads indices built with `bwa-mem2 index` 2.1 or later, but not those built with `bwa index`.
-Building the BWA-MEM3 index of a human genome needs about 72 GB of memory: `--genome GATK.GRCh38` provides one, the other iGenomes references do not.
+Building the BWA-MEM3 index of a human genome needs about 72 GB of memory, and the indexing task requests about 90 GB (280 MB per 10 MB of FASTA): `--genome GATK.GRCh38` provides one, the other iGenomes references do not.
+The `GATK.GRCh38` index includes the ALT contigs file (`.alt`), so BWA-MEM3 maps ALT-aware, as in the GATK best practices: hits to the primary assembly are kept primary, and mapping qualities in ALT and HLA regions differ from those of an index without ALT contigs.
 
 ### iGenomes (not recommended)
 
