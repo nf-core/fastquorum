@@ -201,29 +201,29 @@
                 "multiqc_general_stats.txt:md5,d2b669305fee977dcf8667a38164d464"
             ],
             [
-                "SRR6109255_four_fastqs.cons.filtered.bam:md5,7a83000ce7aac941089b6f19d614100b",
-                "SRR6109255_three_fastqs.cons.filtered.bam:md5,5afc16f6f5da9a82f17dd2567cbe68e3",
-                "SRR6109255_two_fastqs.cons.filtered.bam:md5,5afc16f6f5da9a82f17dd2567cbe68e3",
-                "SRR6109255_four_fastqs.mapped.bam:md5,468f7d893214d07a1b184ba20a786003",
-                "SRR6109255_three_fastqs.mapped.bam:md5,7488997cf27364ab416beb0c4ac14ae8",
-                "SRR6109255_two_fastqs.mapped.bam:md5,7488997cf27364ab416beb0c4ac14ae8",
-                "SRR6109255_four_fastqs.grouped.bam:md5,ad9daa3084516d1ba8fa494b1bfd34ba",
-                "SRR6109255_three_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
-                "SRR6109255_two_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
-                "SRR6109255_four_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
-                "SRR6109255_three_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
-                "SRR6109255_two_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
-                "SRR6109255_four_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
-                "SRR6109255_three_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
-                "SRR6109255_two_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
+                "SRR6109255_four_fastqs.cons.filtered.bam:md5,fb3432d84616e5cf7df208861105ffc0",
+                "SRR6109255_three_fastqs.cons.filtered.bam:md5,5e9f6a5cd3d613d9563ceb5091e5c64d",
+                "SRR6109255_two_fastqs.cons.filtered.bam:md5,cf49a166f8c092548b9c7d4b7b25058c",
+                "SRR6109255_four_fastqs.mapped.bam:md5,9b678479331e8aef616b03db30164d4b",
+                "SRR6109255_three_fastqs.mapped.bam:md5,6bf3b21a1870c065886c9ba48b6e11de",
+                "SRR6109255_two_fastqs.mapped.bam:md5,fece9b4fb6749e1ad328cd22364c4bc2",
+                "SRR6109255_four_fastqs.grouped.bam:md5,18c14759ede85d64e6bf93188529d661",
+                "SRR6109255_three_fastqs.grouped.bam:md5,ec9b04114d642ed182c2b16bb012f08f",
+                "SRR6109255_two_fastqs.grouped.bam:md5,db32f9e07d54ac0f9ea3dc3c99d1c5e1",
+                "SRR6109255_four_fastqs.mapped.bam:md5,9a4ef73ded11e6a7b51652e05ac8d428",
+                "SRR6109255_three_fastqs.mapped.bam:md5,725229a45cbf62954ed3a468e3f20182",
+                "SRR6109255_two_fastqs.mapped.bam:md5,5af38103158b462f0aa5706bba6298ea",
+                "SRR6109255_four_fastqs.unmapped.bam:md5,4adbd489e28f9286158d802de2fecd11",
+                "SRR6109255_three_fastqs.unmapped.bam:md5,f73e2c311cac13631bfbb8f4b5fdff16",
+                "SRR6109255_two_fastqs.unmapped.bam:md5,d1e6e22863a594b9079b39b72914e5be"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-16T15:28:34.398827239",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.3",
             "nextflow": "26.04.0"
-        }
+        },
+        "timestamp": "2026-12-18T12:46:24.135366514"
     },
     "-profile test --input samplesheet.multi_fastq.csv": {
         "content": [
@@ -436,31 +436,31 @@
                 "multiqc_general_stats.txt:md5,d2b669305fee977dcf8667a38164d464"
             ],
             [
-                "SRR6109255_four_fastqs.cons.unmapped.bam:md5,5a836761e29a0a46597d1dcf9cdc0417",
-                "SRR6109255_three_fastqs.cons.unmapped.bam:md5,5a2445addea842e05c1d1188d10b5430",
-                "SRR6109255_two_fastqs.cons.unmapped.bam:md5,5a2445addea842e05c1d1188d10b5430",
-                "SRR6109255_four_fastqs.cons.filtered.bam:md5,477df18dc5a1608127aef2d8f6a69fd5",
-                "SRR6109255_three_fastqs.cons.filtered.bam:md5,70d82efd02a553b332e838d1a81f688e",
-                "SRR6109255_two_fastqs.cons.filtered.bam:md5,70d82efd02a553b332e838d1a81f688e",
-                "SRR6109255_four_fastqs.mapped.bam:md5,57c226b1e9764131dfeb56d5beaff880",
-                "SRR6109255_three_fastqs.mapped.bam:md5,761d54c3ebe4235f413f4ed4511eb75f",
-                "SRR6109255_two_fastqs.mapped.bam:md5,761d54c3ebe4235f413f4ed4511eb75f",
-                "SRR6109255_four_fastqs.grouped.bam:md5,ad9daa3084516d1ba8fa494b1bfd34ba",
-                "SRR6109255_three_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
-                "SRR6109255_two_fastqs.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
-                "SRR6109255_four_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
-                "SRR6109255_three_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
-                "SRR6109255_two_fastqs.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
-                "SRR6109255_four_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
-                "SRR6109255_three_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
-                "SRR6109255_two_fastqs.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
+                "SRR6109255_four_fastqs.cons.unmapped.bam:md5,cd80edeee69aa6416bf60e911af51008",
+                "SRR6109255_three_fastqs.cons.unmapped.bam:md5,d9a13ae679275f477480fac8e7e26a8d",
+                "SRR6109255_two_fastqs.cons.unmapped.bam:md5,3eaac791ca5932fc4276faccf7b97232",
+                "SRR6109255_four_fastqs.cons.filtered.bam:md5,1994d2b8e838857998acf4c85e5c2a97",
+                "SRR6109255_three_fastqs.cons.filtered.bam:md5,129fabfe3faf2b3df315c55076f55f09",
+                "SRR6109255_two_fastqs.cons.filtered.bam:md5,e873e63e8943881d950aae8b14f7f716",
+                "SRR6109255_four_fastqs.mapped.bam:md5,238c1aa0763c01e4b23c10039311a72e",
+                "SRR6109255_three_fastqs.mapped.bam:md5,59cd7566161e3f22d6afd3503a71c1ca",
+                "SRR6109255_two_fastqs.mapped.bam:md5,67c6740e74238edab21f961319080b11",
+                "SRR6109255_four_fastqs.grouped.bam:md5,18c14759ede85d64e6bf93188529d661",
+                "SRR6109255_three_fastqs.grouped.bam:md5,ec9b04114d642ed182c2b16bb012f08f",
+                "SRR6109255_two_fastqs.grouped.bam:md5,db32f9e07d54ac0f9ea3dc3c99d1c5e1",
+                "SRR6109255_four_fastqs.mapped.bam:md5,9a4ef73ded11e6a7b51652e05ac8d428",
+                "SRR6109255_three_fastqs.mapped.bam:md5,725229a45cbf62954ed3a468e3f20182",
+                "SRR6109255_two_fastqs.mapped.bam:md5,5af38103158b462f0aa5706bba6298ea",
+                "SRR6109255_four_fastqs.unmapped.bam:md5,4adbd489e28f9286158d802de2fecd11",
+                "SRR6109255_three_fastqs.unmapped.bam:md5,f73e2c311cac13631bfbb8f4b5fdff16",
+                "SRR6109255_two_fastqs.unmapped.bam:md5,d1e6e22863a594b9079b39b72914e5be"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-16T15:27:20.394353192",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.3",
             "nextflow": "26.04.0"
-        }
+        },
+        "timestamp": "2026-12-18T12:44:48.794545345"
     }
 }

@@ -135,18 +135,18 @@
                 "multiqc_general_stats.txt:md5,bf18b4fa22cd15f42261ee2b2b9fb788"
             ],
             [
-                "SRR6109255.cons.filtered.bam:md5,5afc16f6f5da9a82f17dd2567cbe68e3",
-                "SRR6109255.mapped.bam:md5,7488997cf27364ab416beb0c4ac14ae8",
-                "SRR6109255.grouped.bam:md5,a49078c8255c2c789806faa3e42c76c1",
-                "SRR6109255.mapped.bam:md5,36f722de5be713e229369cc75e8fba73",
-                "SRR6109255.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
+                "SRR6109255.cons.filtered.bam:md5,73ef38de328062d80f124d54794964bf",
+                "SRR6109255.mapped.bam:md5,beafe836d564f10e02c93782226a67f0",
+                "SRR6109255.grouped.bam:md5,db32f9e07d54ac0f9ea3dc3c99d1c5e1",
+                "SRR6109255.mapped.bam:md5,5af38103158b462f0aa5706bba6298ea",
+                "SRR6109255.unmapped.bam:md5,d1e6e22863a594b9079b39b72914e5be"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-16T15:19:01.387167249",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.3",
             "nextflow": "26.04.0"
-        }
+        },
+        "timestamp": "2026-12-18T12:59:54.666732467"
     }
 }

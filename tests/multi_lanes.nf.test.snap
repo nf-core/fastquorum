@@ -231,40 +231,40 @@
                 "multiqc_general_stats.txt:md5,4808dc7111b5b8307f3b65ddf124e63d"
             ],
             [
-                "SRR6109255_one_lane.cons.unmapped.bam:md5,73d33cafcbb1f27b0965e2f003cb896b",
-                "SRR6109255_three_lanes.cons.unmapped.bam:md5,e81b5c8db16abbca1ddfa4e477568eb9",
-                "SRR6109255_two_lanes.cons.unmapped.bam:md5,d59222cecec989db3a8b74695d157f50",
-                "SRR6109255_one_lane.cons.filtered.bam:md5,8af7db5499147b20d9546b17d4321a96",
-                "SRR6109255_three_lanes.cons.filtered.bam:md5,2ab29f295b68eaecd3e765bbc166725c",
-                "SRR6109255_two_lanes.cons.filtered.bam:md5,c42841a56bf62dee70b4b11279659fc5",
-                "SRR6109255_one_lane.mapped.bam:md5,a4c9551ed7aaa3b28e9ec4949e928198",
-                "SRR6109255_three_lanes.mapped.bam:md5,11efa6227fef1489c55a9a1e672062a",
-                "SRR6109255_two_lanes.mapped.bam:md5,c57ef28b7c86395bf45a521e7a2d3073",
-                "SRR6109255_one_lane.grouped.bam:md5,9ef3e90ee71da4566063b767889be0ab",
-                "SRR6109255_three_lanes.grouped.bam:md5,42279b23259e084cebb4ce0dacf92dde",
-                "SRR6109255_two_lanes.grouped.bam:md5,188bc6871dd4f2054df1c16de9d8b914",
-                "SRR6109255_one_lane.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
-                "SRR6109255_three_lanes.1.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
-                "SRR6109255_three_lanes.2.mapped.bam:md5,ad75360ad0ab9a130aa2763d5944793c",
-                "SRR6109255_three_lanes.3.mapped.bam:md5,cc58cc443d4e9272b7a8e0ef7727428a",
-                "SRR6109255_two_lanes.1.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
-                "SRR6109255_two_lanes.2.mapped.bam:md5,ad75360ad0ab9a130aa2763d5944793c",
-                "SRR6109255_one_lane.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
-                "SRR6109255_three_lanes.1.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
-                "SRR6109255_three_lanes.2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771",
-                "SRR6109255_three_lanes.3.unmapped.bam:md5,4924986f8b434903c9cf92a60c9d099d",
-                "SRR6109255_two_lanes.1.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
-                "SRR6109255_two_lanes.2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771",
-                "SRR6109255_three_lanes.bam:md5,2fea331027c2cc64ac74317ae60574c8",
-                "SRR6109255_two_lanes.bam:md5,ba1bea6260c4d7b9aa84a133809229bc"
+                "SRR6109255_one_lane.cons.unmapped.bam:md5,a0840a17bdfe7c7a9b59e613b13424be",
+                "SRR6109255_three_lanes.cons.unmapped.bam:md5,92a34e20fb191635065d11081bab8bd6",
+                "SRR6109255_two_lanes.cons.unmapped.bam:md5,e6aaf937bf8efb7b4ccab193e34d1939",
+                "SRR6109255_one_lane.cons.filtered.bam:md5,1ab28cec1484d92f3b8fa561d8bc24c7",
+                "SRR6109255_three_lanes.cons.filtered.bam:md5,8350a05817042f6457c5df8dd04f1f15",
+                "SRR6109255_two_lanes.cons.filtered.bam:md5,bd1a516f95aab2caae56138a72b412c1",
+                "SRR6109255_one_lane.mapped.bam:md5,ddbe733749a904744fdb5fbe201aff97",
+                "SRR6109255_three_lanes.mapped.bam:md5,e6cf8ad830fd633cd493ffd55cc3b927",
+                "SRR6109255_two_lanes.mapped.bam:md5,d95c927c2724573cccf8a27562a7ca7a",
+                "SRR6109255_one_lane.grouped.bam:md5,5421ad49f4c1262a9633da968f88a430",
+                "SRR6109255_three_lanes.grouped.bam:md5,fba5ff973c8866959acde27b31beb5da",
+                "SRR6109255_two_lanes.grouped.bam:md5,7fc6dbc731f8a105ad364dfd25485504",
+                "SRR6109255_one_lane.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
+                "SRR6109255_three_lanes.1.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
+                "SRR6109255_three_lanes.2.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
+                "SRR6109255_three_lanes.3.mapped.bam:md5,34ebc1aec4840cba06fcbe5e5d2cceae",
+                "SRR6109255_two_lanes.1.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
+                "SRR6109255_two_lanes.2.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
+                "SRR6109255_one_lane.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
+                "SRR6109255_three_lanes.1.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
+                "SRR6109255_three_lanes.2.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf",
+                "SRR6109255_three_lanes.3.unmapped.bam:md5,e2ceeea619e9fea24a81d7c506643695",
+                "SRR6109255_two_lanes.1.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
+                "SRR6109255_two_lanes.2.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf",
+                "SRR6109255_three_lanes.bam:md5,bb8f494c933a184c410bc38ad62a8907",
+                "SRR6109255_two_lanes.bam:md5,b12aba5d2429fcbb6bae0d25b82e40f4"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-16T15:20:06.876905501",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.3",
             "nextflow": "26.04.0"
-        }
+        },
+        "timestamp": "2026-12-18T12:48:12.815722319"
     },
     "-profile test --input samplesheet.multi_lanes_with_metadata.csv": {
         "content": [
@@ -420,23 +420,23 @@
                 "multiqc_general_stats.txt:md5,f714dd48d47f9675d49530695c29acf3"
             ],
             [
-                "SRR6109255_two_lanes.cons.unmapped.bam:md5,d59222cecec989db3a8b74695d157f50",
-                "SRR6109255_two_lanes.cons.filtered.bam:md5,c42841a56bf62dee70b4b11279659fc5",
-                "SRR6109255_two_lanes.mapped.bam:md5,c57ef28b7c86395bf45a521e7a2d3073",
-                "SRR6109255_two_lanes.grouped.bam:md5,188bc6871dd4f2054df1c16de9d8b914",
-                "SRR6109255_two_lanes.HXXYYBBXX.L001.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
-                "SRR6109255_two_lanes.HXXYYBBXX.L002.mapped.bam:md5,ad75360ad0ab9a130aa2763d5944793c",
-                "SRR6109255_two_lanes.HXXYYBBXX.L001.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
-                "SRR6109255_two_lanes.HXXYYBBXX.L002.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771",
-                "SRR6109255_two_lanes.bam:md5,ba1bea6260c4d7b9aa84a133809229bc"
+                "SRR6109255_two_lanes.cons.unmapped.bam:md5,e6aaf937bf8efb7b4ccab193e34d1939",
+                "SRR6109255_two_lanes.cons.filtered.bam:md5,bd1a516f95aab2caae56138a72b412c1",
+                "SRR6109255_two_lanes.mapped.bam:md5,d95c927c2724573cccf8a27562a7ca7a",
+                "SRR6109255_two_lanes.grouped.bam:md5,13ee54c6c9e25be5d53a2bcd946adfae",
+                "SRR6109255_two_lanes.HXXYYBBXX.L001.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
+                "SRR6109255_two_lanes.HXXYYBBXX.L002.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
+                "SRR6109255_two_lanes.HXXYYBBXX.L001.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
+                "SRR6109255_two_lanes.HXXYYBBXX.L002.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf",
+                "SRR6109255_two_lanes.bam:md5,fae7a40aef34a0512f7e8bae3aac7b4d"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-16T15:22:09.468701455",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.3",
             "nextflow": "26.04.0"
-        }
+        },
+        "timestamp": "2026-12-18T12:51:00.134783427"
     },
     "-profile test --input samplesheet.multi_lanes.csv --mode ht": {
         "content": [
@@ -661,36 +661,36 @@
                 "multiqc_general_stats.txt:md5,4808dc7111b5b8307f3b65ddf124e63d"
             ],
             [
-                "SRR6109255_one_lane.cons.filtered.bam:md5,3ec7f673477a28c255727cea5f799f49",
-                "SRR6109255_three_lanes.cons.filtered.bam:md5,27b36c0860adfbed50302581c7e636e9",
-                "SRR6109255_two_lanes.cons.filtered.bam:md5,a9807a530d62e37f5be38f5a84e6b2a5",
-                "SRR6109255_one_lane.mapped.bam:md5,8e5b1147fbd0e19eb51f8f89653f0502",
-                "SRR6109255_three_lanes.mapped.bam:md5,2199c7b2f7a239489c57b01763bfe009",
-                "SRR6109255_two_lanes.mapped.bam:md5,bbffc3af3dde453f234bc6c3c7e48878",
-                "SRR6109255_one_lane.grouped.bam:md5,9ef3e90ee71da4566063b767889be0ab",
-                "SRR6109255_three_lanes.grouped.bam:md5,42279b23259e084cebb4ce0dacf92dde",
-                "SRR6109255_two_lanes.grouped.bam:md5,188bc6871dd4f2054df1c16de9d8b914",
-                "SRR6109255_one_lane.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
-                "SRR6109255_three_lanes.1.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
-                "SRR6109255_three_lanes.2.mapped.bam:md5,ad75360ad0ab9a130aa2763d5944793c",
-                "SRR6109255_three_lanes.3.mapped.bam:md5,cc58cc443d4e9272b7a8e0ef7727428a",
-                "SRR6109255_two_lanes.1.mapped.bam:md5,be0162dd71dffd849e33c2d09dd39197",
-                "SRR6109255_two_lanes.2.mapped.bam:md5,ad75360ad0ab9a130aa2763d5944793c",
-                "SRR6109255_one_lane.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
-                "SRR6109255_three_lanes.1.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
-                "SRR6109255_three_lanes.2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771",
-                "SRR6109255_three_lanes.3.unmapped.bam:md5,4924986f8b434903c9cf92a60c9d099d",
-                "SRR6109255_two_lanes.1.unmapped.bam:md5,97b15d9e8017cc643a871fd2b49fc1a6",
-                "SRR6109255_two_lanes.2.unmapped.bam:md5,dbdaac76b0b64bf3804db6431e5d0771",
-                "SRR6109255_three_lanes.bam:md5,2fea331027c2cc64ac74317ae60574c8",
-                "SRR6109255_two_lanes.bam:md5,ba1bea6260c4d7b9aa84a133809229bc"
+                "SRR6109255_one_lane.cons.filtered.bam:md5,e6c057df46455f07d848616e979057e6",
+                "SRR6109255_three_lanes.cons.filtered.bam:md5,ddf99a2cd7f641a4f7b0dbc268b0f71c",
+                "SRR6109255_two_lanes.cons.filtered.bam:md5,f8c313b368069aabeec3c4774f59903",
+                "SRR6109255_one_lane.mapped.bam:md5,25f6de84cd6dc88db6bc9be1b66d4049",
+                "SRR6109255_three_lanes.mapped.bam:md5,a1de8ec535ca113bf16cd8a901496f90",
+                "SRR6109255_two_lanes.mapped.bam:md5,63c6e990ba068f239b20ad298e139dfa",
+                "SRR6109255_one_lane.grouped.bam:md5,5421ad49f4c1262a9633da968f88a430",
+                "SRR6109255_three_lanes.grouped.bam:md5,37abbf15cc6b3278f988b99b9c371ca1",
+                "SRR6109255_two_lanes.grouped.bam:md5,8ff803cc7ec050fb4ead14894f8e4770",
+                "SRR6109255_one_lane.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
+                "SRR6109255_three_lanes.1.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
+                "SRR6109255_three_lanes.2.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
+                "SRR6109255_three_lanes.3.mapped.bam:md5,34ebc1aec4840cba06fcbe5e5d2cceae",
+                "SRR6109255_two_lanes.1.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
+                "SRR6109255_two_lanes.2.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
+                "SRR6109255_one_lane.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
+                "SRR6109255_three_lanes.1.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
+                "SRR6109255_three_lanes.2.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf",
+                "SRR6109255_three_lanes.3.unmapped.bam:md5,e2ceeea619e9fea24a81d7c506643695",
+                "SRR6109255_two_lanes.1.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
+                "SRR6109255_two_lanes.2.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf",
+                "SRR6109255_three_lanes.bam:md5,2c5395ed97ffdd4ad73801d26c554b72",
+                "SRR6109255_two_lanes.bam:md5,21a4b54ed78889f95297a4b41caf6596"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-16T15:21:14.884946855",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.3",
             "nextflow": "26.04.0"
-        }
+        },
+        "timestamp": "2026-12-18T12:49:55.465220555"
     }
 }
