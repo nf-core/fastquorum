@@ -1,14 +1,18 @@
 {
     "-profile test --input samplesheet.nonrandom.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0": {
         "content": [
-            18,
+            13,
             {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
-                },
-                "BWAMEM3_MEM": {
-                    "bwamem3": "0.18.0",
-                    "samtools": "1.25"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -25,13 +29,6 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
-                "FGUMI_FASTQ": {
-                    "fgumi": "0.9.0",
-                    "gzip": "1.14"
-                },
-                "FGUMI_ZIPPER": {
-                    "fgumi": "0.9.0"
-                },
                 "FILTERCONSENSUSREADS": {
                     "fgbio": "2.5.21",
                     "samtools": "1.21"
@@ -44,9 +41,6 @@
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
-                },
-                "SORT_RAW_BAM": {
-                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -167,18 +161,22 @@
             "nf-test": "0.9.3",
             "nextflow": "26.04.0"
         },
-        "timestamp": "2026-12-18T12:52:03.320472313"
+        "timestamp": "2026-12-22T10:07:59.994596667"
     },
     "-profile test --input samplesheet.nonrandom.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0 --mode ht": {
         "content": [
-            18,
+            12,
             {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
-                },
-                "BWAMEM3_MEM": {
-                    "bwamem3": "0.18.0",
-                    "samtools": "1.25"
                 },
                 "CALLANDFILTERDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -195,13 +193,6 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
-                "FGUMI_FASTQ": {
-                    "fgumi": "0.9.0",
-                    "gzip": "1.14"
-                },
-                "FGUMI_ZIPPER": {
-                    "fgumi": "0.9.0"
-                },
                 "GROUPREADSBYUMI": {
                     "fgbio": "2.5.21"
                 },
@@ -210,12 +201,6 @@
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
-                },
-                "SORT_CONSENSUS_BAM": {
-                    "fgumi": "0.9.0"
-                },
-                "SORT_RAW_BAM": {
-                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -331,6 +316,6 @@
             "nf-test": "0.9.3",
             "nextflow": "26.04.0"
         },
-        "timestamp": "2026-12-18T12:53:05.332238162"
+        "timestamp": "2026-12-22T10:08:56.484004497"
     }
 }

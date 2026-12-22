@@ -4,5 +4,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
+  - bioconda::bwa-mem3=0.18.0
   - bioconda::fgumi=0.9.0
-  - conda-forge::gzip=1.14

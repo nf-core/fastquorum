@@ -1,14 +1,18 @@
 {
     "-profile test --input samplesheet.library_id_multi_lanes.csv": {
         "content": [
-            24,
+            16,
             {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
-                },
-                "BWAMEM3_MEM": {
-                    "bwamem3": "0.18.0",
-                    "samtools": "1.25"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -22,13 +26,6 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
-                "FGUMI_FASTQ": {
-                    "fgumi": "0.9.0",
-                    "gzip": "1.14"
-                },
-                "FGUMI_ZIPPER": {
-                    "fgumi": "0.9.0"
-                },
                 "FILTERCONSENSUSREADS": {
                     "fgbio": "2.5.21",
                     "samtools": "1.21"
@@ -37,16 +34,13 @@
                     "fgbio": "2.5.21"
                 },
                 "MERGE_BAM": {
-                    "samtools": "1.23.1"
+                    "fgumi": "0.9.0"
                 },
                 "SAMTOOLS_DICT": {
                     "samtools": "1.23.1"
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
-                },
-                "SORT_RAW_BAM": {
-                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -153,15 +147,15 @@
                 "multiqc_general_stats.txt:md5,5f1a4cfd31df17a8648d8286d9961c65"
             ],
             [
-                "LIB_A1.cons.unmapped.bam:md5,b2f4625b58a0e4a0458dd49c2a8e96c4",
-                "LIB_A1.cons.filtered.bam:md5,5d86fdc414a5176081522b704d6b71b2",
-                "LIB_A1.mapped.bam:md5,5213e58786865d122b8725de585ac791",
-                "LIB_A1.grouped.bam:md5,9424ca2bb4290de06152a3db65194bb0",
+                "LIB_A1.cons.unmapped.bam:md5,3d5107314a7ce121e8f770c4ed49324b",
+                "LIB_A1.cons.filtered.bam:md5,eda3daa76f4146067cdbe367bdc9267b",
+                "LIB_A1.mapped.bam:md5,838cac39b5d9932906efff1647411f73",
+                "LIB_A1.grouped.bam:md5,69267fa94869d312d3597188030d8b53",
                 "LIB_A1.1.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
                 "LIB_A1.2.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
                 "LIB_A1.1.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
                 "LIB_A1.2.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf",
-                "LIB_A1.bam:md5,ad602ffd4a0bf85685adc9a8b693ae03"
+                "LIB_A1.bam:md5,ec9ad47075b48e5183277e667c0e1c1"
             ],
             "No warnings"
         ],
@@ -169,18 +163,22 @@
             "nf-test": "0.9.3",
             "nextflow": "26.04.0"
         },
-        "timestamp": "2026-12-18T12:41:47.338071133"
+        "timestamp": "2026-12-22T09:58:40.008564697"
     },
     "-profile test --input samplesheet.library_id.csv": {
         "content": [
-            30,
+            20,
             {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
-                },
-                "BWAMEM3_MEM": {
-                    "bwamem3": "0.18.0",
-                    "samtools": "1.25"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -194,13 +192,6 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
-                "FGUMI_FASTQ": {
-                    "fgumi": "0.9.0",
-                    "gzip": "1.14"
-                },
-                "FGUMI_ZIPPER": {
-                    "fgumi": "0.9.0"
-                },
                 "FILTERCONSENSUSREADS": {
                     "fgbio": "2.5.21",
                     "samtools": "1.21"
@@ -213,9 +204,6 @@
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
-                },
-                "SORT_RAW_BAM": {
-                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -364,6 +352,6 @@
             "nf-test": "0.9.3",
             "nextflow": "26.04.0"
         },
-        "timestamp": "2026-12-18T12:40:44.195423997"
+        "timestamp": "2026-12-22T09:57:40.783928638"
     }
 }

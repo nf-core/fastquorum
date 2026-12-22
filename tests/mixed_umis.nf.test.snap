@@ -1,14 +1,18 @@
 {
     "-profile test --input samplesheet.mixed_umis.csv": {
         "content": [
-            31,
+            21,
             {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
-                },
-                "BWAMEM3_MEM": {
-                    "bwamem3": "0.18.0",
-                    "samtools": "1.25"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -25,13 +29,6 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
-                "FGUMI_FASTQ": {
-                    "fgumi": "0.9.0",
-                    "gzip": "1.14"
-                },
-                "FGUMI_ZIPPER": {
-                    "fgumi": "0.9.0"
-                },
                 "FILTERCONSENSUSREADS": {
                     "fgbio": "2.5.21",
                     "samtools": "1.21"
@@ -44,9 +41,6 @@
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
-                },
-                "SORT_RAW_BAM": {
-                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -207,6 +201,6 @@
             "nf-test": "0.9.3",
             "nextflow": "26.04.0"
         },
-        "timestamp": "2026-12-18T12:43:10.21359818"
+        "timestamp": "2026-12-22T09:59:54.173667254"
     }
 }

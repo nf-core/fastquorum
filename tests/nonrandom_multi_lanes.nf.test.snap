@@ -1,14 +1,18 @@
 {
     "-profile test --input samplesheet.nonrandom_multi_lanes.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0": {
         "content": [
-            26,
+            18,
             {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
-                },
-                "BWAMEM3_MEM": {
-                    "bwamem3": "0.18.0",
-                    "samtools": "1.25"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -25,13 +29,6 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
-                "FGUMI_FASTQ": {
-                    "fgumi": "0.9.0",
-                    "gzip": "1.14"
-                },
-                "FGUMI_ZIPPER": {
-                    "fgumi": "0.9.0"
-                },
                 "FILTERCONSENSUSREADS": {
                     "fgbio": "2.5.21",
                     "samtools": "1.21"
@@ -40,16 +37,13 @@
                     "fgbio": "2.5.21"
                 },
                 "MERGE_BAM": {
-                    "samtools": "1.23.1"
+                    "fgumi": "0.9.0"
                 },
                 "SAMTOOLS_DICT": {
                     "samtools": "1.23.1"
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
-                },
-                "SORT_RAW_BAM": {
-                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -168,10 +162,10 @@
                 "SRR6109255.2.correct-umis-metrics.txt:md5,0ea94cfef8bc0bac665f585a014f4181"
             ],
             [
-                "SRR6109255.cons.unmapped.bam:md5,7a726a9f4a78e5030406bd764caf946b",
-                "SRR6109255.cons.filtered.bam:md5,cb3e0befaf83c0bed210f922260d4931",
-                "SRR6109255.mapped.bam:md5,f5ee7ce9a708fbad90f4decd86bcc424",
-                "SRR6109255.grouped.bam:md5,6f6ac439f943ddfce4b7c737a0de571b",
+                "SRR6109255.cons.unmapped.bam:md5,8be60c90b54c038f0d5e145c7bc140af",
+                "SRR6109255.cons.filtered.bam:md5,4aa2c7fcdb2625862fcb58aba9f7311",
+                "SRR6109255.mapped.bam:md5,b09a1bbaf03f37d1a295eda2d809f076",
+                "SRR6109255.grouped.bam:md5,d4c8784d412097712c7f741af11d99d",
                 "SRR6109255.1.mapped.bam:md5,2fce0a46f440d795cc912918cc8b5890",
                 "SRR6109255.2.mapped.bam:md5,8949c689a56552e9466f63fcd298d92b",
                 "SRR6109255.1.corrected.bam:md5,481008b33cd6585a154f5a553c466633",
@@ -180,7 +174,7 @@
                 "SRR6109255.2.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "SRR6109255.1.unmapped.bam:md5,a1fe6713d25e55d67b9b6135f7fc51a8",
                 "SRR6109255.2.unmapped.bam:md5,4c865676d6bf5d09926f1699cdf0763",
-                "SRR6109255.bam:md5,1fb32841f30c58811e8d9611929257a8"
+                "SRR6109255.bam:md5,8e87708a132882704a3a9263bcb2affd"
             ],
             "No warnings"
         ],
@@ -188,18 +182,22 @@
             "nf-test": "0.9.3",
             "nextflow": "26.04.0"
         },
-        "timestamp": "2026-12-18T12:54:16.376519825"
+        "timestamp": "2026-12-22T10:10:04.410175292"
     },
     "-profile test --input samplesheet.nonrandom_multi_lanes_with_metadata.csv --groupreadsbyumi_strategy Paired --groupreadsbyumi_edits 0": {
         "content": [
-            26,
+            18,
             {
+                "ALIGN_CONSENSUS_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
+                "ALIGN_RAW_BAM": {
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
+                },
                 "BWAMEM3_INDEX": {
                     "bwamem3": "0.18.0"
-                },
-                "BWAMEM3_MEM": {
-                    "bwamem3": "0.18.0",
-                    "samtools": "1.25"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -216,13 +214,6 @@
                 "FASTQTOBAM": {
                     "fgbio": "2.5.21"
                 },
-                "FGUMI_FASTQ": {
-                    "fgumi": "0.9.0",
-                    "gzip": "1.14"
-                },
-                "FGUMI_ZIPPER": {
-                    "fgumi": "0.9.0"
-                },
                 "FILTERCONSENSUSREADS": {
                     "fgbio": "2.5.21",
                     "samtools": "1.21"
@@ -231,16 +222,13 @@
                     "fgbio": "2.5.21"
                 },
                 "MERGE_BAM": {
-                    "samtools": "1.23.1"
+                    "fgumi": "0.9.0"
                 },
                 "SAMTOOLS_DICT": {
                     "samtools": "1.23.1"
                 },
                 "SAMTOOLS_FAIDX": {
                     "samtools": "1.23.1"
-                },
-                "SORT_RAW_BAM": {
-                    "fgumi": "0.9.0"
                 }
             },
             [
@@ -359,10 +347,10 @@
                 "SRR6109255.HXXYYBBXX.L002.correct-umis-metrics.txt:md5,0ea94cfef8bc0bac665f585a014f4181"
             ],
             [
-                "SRR6109255.cons.unmapped.bam:md5,7a726a9f4a78e5030406bd764caf946b",
-                "SRR6109255.cons.filtered.bam:md5,cb3e0befaf83c0bed210f922260d4931",
-                "SRR6109255.mapped.bam:md5,f5ee7ce9a708fbad90f4decd86bcc424",
-                "SRR6109255.grouped.bam:md5,e19c687101855054c8d5a5c73adc8afd",
+                "SRR6109255.cons.unmapped.bam:md5,8be60c90b54c038f0d5e145c7bc140af",
+                "SRR6109255.cons.filtered.bam:md5,4aa2c7fcdb2625862fcb58aba9f7311",
+                "SRR6109255.mapped.bam:md5,b09a1bbaf03f37d1a295eda2d809f076",
+                "SRR6109255.grouped.bam:md5,d4c8784d412097712c7f741af11d99d",
                 "SRR6109255.HXXYYBBXX.L001.mapped.bam:md5,2fce0a46f440d795cc912918cc8b5890",
                 "SRR6109255.HXXYYBBXX.L002.mapped.bam:md5,8949c689a56552e9466f63fcd298d92b",
                 "SRR6109255.HXXYYBBXX.L001.corrected.bam:md5,481008b33cd6585a154f5a553c466633",
@@ -371,7 +359,7 @@
                 "SRR6109255.HXXYYBBXX.L002.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "SRR6109255.HXXYYBBXX.L001.unmapped.bam:md5,a1fe6713d25e55d67b9b6135f7fc51a8",
                 "SRR6109255.HXXYYBBXX.L002.unmapped.bam:md5,4c865676d6bf5d09926f1699cdf0763",
-                "SRR6109255.bam:md5,949a5a4d78541e549581fa4b630837dc"
+                "SRR6109255.bam:md5,8e87708a132882704a3a9263bcb2affd"
             ],
             "No warnings"
         ],
@@ -379,6 +367,6 @@
             "nf-test": "0.9.3",
             "nextflow": "26.04.0"
         },
-        "timestamp": "2026-12-18T12:55:27.087585304"
+        "timestamp": "2026-12-22T10:11:10.802985715"
     }
 }

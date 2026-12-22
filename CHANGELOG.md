@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #172](https://github.com/nf-core/fastquorum/pull/172) - Raise minimum Nextflow version to 26.04.0
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - **Breaking:** align with bwa-mem3 instead of bwa; `--bwamem3` replaces `--bwa`, which is now an error. Indices built with `bwa index` cannot be reused, and iGenomes references other than `GATK.GRCh38` build a new BWA-MEM3 index
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Add `GATK.GRCh38` iGenomes reference, with an index for bwa-mem3
+- [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Merge lanes with `fgumi merge` instead of `samtools merge`
 - [PR #174](https://github.com/nf-core/fastquorum/pull/174) - Remove and ignore tests of nf-core modules and subworkflows
 
 ## [[2.0.0]](https://github.com/nf-core/fastquorum/releases/tag/2.0.0) -- 2026-06-22

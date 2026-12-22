@@ -1,0 +1,145 @@
+name: align_bam
+description: |
+  Aligns reads from an unmapped BAM in one stream: fgumi fastq converts the reads
+  to FASTQ, bwa-mem3 aligns them, and fgumi zipper copies the tags of the unmapped
+  records to the aligned ones, optionally followed by fgumi sort.
+keywords:
+  - alignment
+  - bam
+  - bwa-mem3
+  - fgumi
+  - zipper
+tools:
+  - bwamem3:
+      description: |
+        bwa-mem3 aligns sequencing reads to a reference genome, reading bwa-mem2 indices.
+      homepage: https://github.com/fg-labs/bwa-mem3
+      documentation: https://bwa-mem3.readthedocs.io
+      tool_dev_url: https://github.com/fg-labs/bwa-mem3
+      licence: ["MIT"]
+  - fgumi:
+      description: Tools for working with UMI-tagged sequencing data
+      homepage: https://github.com/fulcrumgenomics/fgumi
+      documentation: https://github.com/fulcrumgenomics/fgumi
+      tool_dev_url: https://github.com/fulcrumgenomics/fgumi
+      licence: ["MIT"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information, e.g. `[ id:'sample1' ]`
+    - unmapped_bam:
+        type: file
+        description: Unmapped BAM whose reads are aligned and zipped back together
+        pattern: "*.bam"
+  - - meta2:
+        type: map
+        description: Groovy Map containing reference information
+    - fasta:
+        type: file
+        description: FASTA reference file
+        pattern: "*.{fasta,fa}"
+    - fasta_fai:
+        type: file
+        description: FASTA index (.fai) of the reference
+        pattern: "*.fai"
+    - dict:
+        type: file
+        description: Sequence dictionary (.dict) of the reference
+        pattern: "*.dict"
+  - - meta3:
+        type: map
+        description: Groovy Map containing reference information
+    - index:
+        type: directory
+        description: Directory containing the bwa-mem3 index files
+  - sort_order:
+      type: string
+      description: |
+        How to sort the aligned output: `none` (keep the input order),
+        `template-coordinate`, or `coordinate` (also writes a BAM index).
+      pattern: "{none,template-coordinate,coordinate}"
+output:
+  bam:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.mapped.bam":
+          type: file
+          description: Aligned BAM with the tags of the unmapped BAM, optionally sorted
+          pattern: "*.mapped.bam"
+  bai:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.mapped.bam.bai":
+          type: file
+          description: BAM index, written for the coordinate sort order
+          pattern: "*.mapped.bam.bai"
+  versions_bwamem3:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bwamem3:
+          type: string
+          description: The name of the tool
+      - "bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_fgumi:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - fgumi:
+          type: string
+          description: The name of the tool
+      - fgumi --version | sed "s/^fgumi //":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bwamem3:
+          type: string
+          description: The name of the tool
+      - "bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - fgumi:
+          type: string
+          description: The name of the tool
+      - fgumi --version | sed "s/^fgumi //":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@nh13"
+maintainers:
+  - "@nh13"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bwa-mem3_fgumi:68508bd95913c995
+      build_id: bd-68508bd95913c995_1
+      scan_id: sc-9632a7fe4636e705_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bwa-mem3_fgumi:a471e8e04d2dc663
+      build_id: bd-a471e8e04d2dc663_1
+      scan_id: sc-19a90af9aaa199c3_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bwa-mem3_fgumi:87d5a7feac674735
+      build_id: bd-87d5a7feac674735_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2a78c3d1398a8258f9323b28d074146be5f4efb1f89fd81ddb414f4ca9956b7c/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bwa-mem3_fgumi:09100091475957fd
+      build_id: bd-09100091475957fd_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c35079783373af6d41a5e19407198b8488a4cb08c74415b8c76a9b143dbf4856/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/align_bam/.conda-lock/linux_amd64-bd-a471e8e04d2dc663_1.txt
+    linux/arm64:
+      lock_file: modules/local/align_bam/.conda-lock/linux_arm64-bd-68508bd95913c995_1.txt

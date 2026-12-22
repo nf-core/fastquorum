@@ -1,7 +1,7 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-process FGUMI_ZIPPER {
+process FGUMI_MERGE {
     tag "${meta.id}"
     label 'process_medium'
 
@@ -11,8 +11,7 @@ process FGUMI_ZIPPER {
         : 'community.wave.seqera.io/library/fgumi:0.9.0--1f0a2f2a31a251a3'}"
 
     input:
-    tuple val(meta), path(bam), path(unmapped)
-    tuple val(meta2), path(fasta), path(fai), path(dict)
+    tuple val(meta), path(bams, stageAs: "?/*")
 
     output:
     tuple val(meta), path("*.bam"), emit: bam
@@ -23,26 +22,19 @@ process FGUMI_ZIPPER {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}_zipped"
-    if ("${bam}" == "${prefix}.bam" || "${unmapped}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
-    }
+    def prefix = task.ext.prefix ?: "${meta.id}"
     """
     fgumi \\
-        zipper \\
-        --input ${bam} \\
-        --unmapped ${unmapped} \\
-        --reference ${fasta} \\
+        merge \\
         --output ${prefix}.bam \\
         --threads ${task.cpus} \\
-        ${args}
+        ${args} \\
+        ${bams}
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}_zipped"
+    def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    echo ${args}
     touch ${prefix}.bam
     """
 }
