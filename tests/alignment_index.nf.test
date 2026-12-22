@@ -1,0 +1,30 @@
+nextflow_workflow {
+
+    name 'Alignment index selection'
+    script './helpers/alignment_index.nf'
+    workflow 'ALIGNMENT_INDEX_REGRESSION'
+
+    ['none', 'meth'].each { extra_index ->
+        test("align with a normal index and extra index=${extra_index}") {
+            when {
+                params {
+                    outdir = "${outputDir}"
+                }
+                workflow {
+                    """
+                    input[0] = '${extra_index}'
+                    """
+                }
+            }
+
+            then {
+                assert workflow.success
+                assert workflow.out.sam.size() == 1
+                def records = path(workflow.out.sam[0]).readLines().collect { it.split('\t') }
+                assert records.size() == 2
+                assert records.every { it[0] == 'pair' && it[9] == 'ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT' }
+                assert records.collect { Integer.parseInt(it[1]) & 192 }.sort() == [64, 128]
+            }
+        }
+    }
+}

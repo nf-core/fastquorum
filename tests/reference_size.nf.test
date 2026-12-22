@@ -1,0 +1,27 @@
+nextflow_workflow {
+
+    name "Index memory uses uncompressed reference size"
+    script "./helpers/reference_size.nf"
+    workflow "REFERENCE_SIZE_REGRESSION"
+
+    test("gzip compression does not reduce the size used for memory estimation") {
+        when {
+            params {
+                outdir = "${outputDir}"
+            }
+            workflow {
+                """
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def sizes = workflow.out.sizes[0]
+            assert sizes[0] == 12000007
+            assert sizes[1] == sizes[0]
+            assert sizes[2] == sizes[0]
+            assert sizes[3] < sizes[1] / 100
+        }
+    }
+}

@@ -4,7 +4,8 @@
             [
                 [
                     {
-                        "id": "genome"
+                        "id": "genome",
+                        "fasta_size": 30322
                     },
                     [
                         "genome.fasta.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",
@@ -35,7 +36,8 @@
             [
                 [
                     {
-                        "id": "genome"
+                        "id": "genome",
+                        "fasta_size": 30322
                     },
                     [
                         "genome.fasta.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",

@@ -44,7 +44,9 @@ process ALIGN_BAM {
             --threads ${task.cpus} \\
             ${sort_args}"""
     """
-    INDEX=`find -L ./ -name "*.amb" | sed 's/\\.amb\$//'`
+    INDEX=\$(find -L ./ -name '*.amb' ! -name '*.meth.amb' | sed 's/\\.amb\$//')
+    test -n "\$INDEX"
+    test "\$(printf '%s\\n' "\$INDEX" | wc -l)" -eq 1
 
     fgumi \\
         fastq \\
@@ -56,7 +58,7 @@ process ALIGN_BAM {
             -p \\
             -t ${task.cpus} \\
             ${bwa_args} \\
-            \$INDEX \\
+            "\$INDEX" \\
             - \\
         | fgumi \\
             zipper \\
