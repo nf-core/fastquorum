@@ -4,17 +4,15 @@
             10,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLANDFILTERMOLECULARCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -109,36 +107,34 @@
                 "multiqc_general_stats.txt:md5,1cf542c985b723a510ae5a5da625ae04"
             ],
             [
-                "SRR6109255_one_fastq.cons.filtered.bam:md5,fca82555eb3b0f98a9497218b206c22",
-                "SRR6109255_one_fastq.mapped.bam:md5,c0a60d9162c8efba447520feb85f9dea",
-                "SRR6109255_one_fastq.grouped.bam:md5,ceae356136b07f77b0a1b0884674754",
-                "SRR6109255_one_fastq.mapped.bam:md5,3179d40099fdb5974f03afd2b8ea122f",
-                "SRR6109255_one_fastq.unmapped.bam:md5,543d8baf606263e224aba6547bc60682"
+                "SRR6109255_one_fastq.cons.filtered.bam:md5,5477f9885101afc4bacc9938088c56e7",
+                "SRR6109255_one_fastq.mapped.bam:md5,7ca2f8f98d697284bd3d03216028ce4",
+                "SRR6109255_one_fastq.grouped.bam:md5,ff2636b7dedea447d2bac5eadad0ad1a",
+                "SRR6109255_one_fastq.mapped.bam:md5,a6d36ca89efaea6dcebc47c6417b2467",
+                "SRR6109255_one_fastq.unmapped.bam:md5,fd4af97074b19a3d0e3654d3d7b16b58"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T14:48:56.697708217",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
-        }
+            "nf-test": "0.9.3",
+            "nextflow": "26.04.0"
+        },
+        "timestamp": "2026-12-22T10:14:22.090990222"
     },
     "-profile test --input samplesheet.single_fastq.csv --duplex_seq false": {
         "content": [
             11,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLMOLECULARCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -241,19 +237,19 @@
                 "multiqc_general_stats.txt:md5,1cf542c985b723a510ae5a5da625ae04"
             ],
             [
-                "SRR6109255_one_fastq.cons.unmapped.bam:md5,9e7e25b8386b8110901424856bd78f93",
-                "SRR6109255_one_fastq.cons.filtered.bam:md5,f0b07fa6a9e7e9233a2f718322f52279",
-                "SRR6109255_one_fastq.mapped.bam:md5,16271daf418dc119ab56b75fccd27aa4",
-                "SRR6109255_one_fastq.grouped.bam:md5,ceae356136b07f77b0a1b0884674754",
-                "SRR6109255_one_fastq.mapped.bam:md5,3179d40099fdb5974f03afd2b8ea122f",
-                "SRR6109255_one_fastq.unmapped.bam:md5,543d8baf606263e224aba6547bc60682"
+                "SRR6109255_one_fastq.cons.unmapped.bam:md5,ef13215fc2b60f82837c38a5b1694cad",
+                "SRR6109255_one_fastq.cons.filtered.bam:md5,88c2dacdca41479206b0e53fa6f6f428",
+                "SRR6109255_one_fastq.mapped.bam:md5,16a97bef2c52c11ed721785db4b39c6e",
+                "SRR6109255_one_fastq.grouped.bam:md5,ff2636b7dedea447d2bac5eadad0ad1a",
+                "SRR6109255_one_fastq.mapped.bam:md5,a6d36ca89efaea6dcebc47c6417b2467",
+                "SRR6109255_one_fastq.unmapped.bam:md5,fd4af97074b19a3d0e3654d3d7b16b58"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T14:47:21.136987606",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
-        }
+            "nf-test": "0.9.3",
+            "nextflow": "26.04.0"
+        },
+        "timestamp": "2026-12-22T10:13:32.88642715"
     }
 }

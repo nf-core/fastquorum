@@ -1,0 +1,48 @@
+nextflow_pipeline {
+
+    name "Streamed alignment execution modes"
+    script "../main.nf"
+
+    test("ht streams alignment and publishes a coordinate index") {
+        options "-stub"
+
+        when {
+            params {
+                outdir = "${outputDir}"
+                mode = 'ht'
+            }
+        }
+
+        then {
+            assert workflow.success
+            def tasks = workflow.trace.succeeded().collect { it.name.toString() }
+            assert tasks.any { it.contains(':ALIGN_RAW_BAM ') }
+            assert tasks.any { it.contains(':ALIGN_CONSENSUS_BAM ') }
+            assert !tasks.any { it =~ /:(FGUMI_FASTQ|BWAMEM3_MEM|FGUMI_ZIPPER|SORT_RAW_BAM|SORT_CONSENSUS_BAM) / }
+            assert file("${params.outdir}/preprocessing/align_raw_bam/SRR6109255/SRR6109255.mapped.bam").exists()
+            assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam").exists()
+            assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam.bai").exists()
+        }
+    }
+
+    test("rd streams alignment without coordinate-sorting consensus reads") {
+        options "-stub"
+
+        when {
+            params {
+                outdir = "${outputDir}"
+                mode = 'rd'
+            }
+        }
+
+        then {
+            assert workflow.success
+            def tasks = workflow.trace.succeeded().collect { it.name.toString() }
+            assert tasks.any { it.contains(':ALIGN_RAW_BAM ') }
+            assert tasks.any { it.contains(':ALIGN_CONSENSUS_BAM ') }
+            assert !tasks.any { it =~ /:(FGUMI_FASTQ|BWAMEM3_MEM|FGUMI_ZIPPER|SORT_RAW_BAM|SORT_CONSENSUS_BAM) / }
+            assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam").exists()
+            assert !file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam.bai").exists()
+        }
+    }
+}

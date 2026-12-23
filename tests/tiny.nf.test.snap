@@ -4,17 +4,15 @@
             11,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLANDFILTERDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -128,18 +126,18 @@
                 "multiqc_general_stats.txt:md5,bf18b4fa22cd15f42261ee2b2b9fb788"
             ],
             [
-                "SRR6109255.cons.filtered.bam:md5,4eb397725a4ce83ae0d7078d9f99ffbe",
-                "SRR6109255.mapped.bam:md5,db024b460d724690c892bfa661bb7fcf",
-                "SRR6109255.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
+                "SRR6109255.cons.filtered.bam:md5,73ef38de328062d80f124d54794964bf",
+                "SRR6109255.mapped.bam:md5,beafe836d564f10e02c93782226a67f0",
+                "SRR6109255.grouped.bam:md5,db32f9e07d54ac0f9ea3dc3c99d1c5e1",
+                "SRR6109255.mapped.bam:md5,5af38103158b462f0aa5706bba6298ea",
+                "SRR6109255.unmapped.bam:md5,d1e6e22863a594b9079b39b72914e5be"
             ],
             "No warnings"
         ],
-        "timestamp": "2026-12-15T17:09:23.785669324",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
-        }
+            "nf-test": "0.9.3",
+            "nextflow": "26.04.0"
+        },
+        "timestamp": "2026-12-22T10:15:18.279335388"
     }
 }

@@ -21,7 +21,7 @@ include { FGBIO_FILTERCONSENSUSREADS as FILTERCONSENSUSREADS } from '../modules/
 include { FGBIO_COLLECTDUPLEXSEQMETRICS as COLLECTDUPLEXSEQMETRICS } from '../modules/local/fgbio/collectduplexseqmetrics/main'
 include { FGBIO_CALLANDFILTERMOLECULARCONSENSUSREADS as CALLANDFILTERMOLECULARCONSENSUSREADS } from '../modules/local/fgbio/callandfiltermolecularconsensusreads/main'
 include { FGBIO_CALLANDFILTERDUPLEXCONSENSUSREADS as CALLANDFILTERDUPLEXCONSENSUSREADS } from '../modules/local/fgbio/callandfilterduplexconsensusreads/main'
-include { SAMTOOLS_MERGE as MERGE_BAM } from '../modules/nf-core/samtools/merge/main'
+include { FGUMI_MERGE as MERGE_BAM } from '../modules/nf-core/fgumi/merge/main'
 
 include { MULTIQC } from '../modules/nf-core/multiqc/main'
 
@@ -35,7 +35,7 @@ workflow FASTQUORUM {
     take:
     params // NB: must pass params; see https://github.com/nextflow-io/nextflow/issues/4982
     ch_samplesheet
-    ch_bwa
+    ch_bwamem3
     ch_dict
     ch_fasta
     ch_fasta_fai
@@ -43,6 +43,13 @@ workflow FASTQUORUM {
     main:
 
     ch_multiqc_files = channel.empty()
+    ch_reference = ch_fasta.combine(ch_fasta_fai).combine(ch_dict)
+        .map { meta, fasta, _meta2, fai, _meta3, dict ->
+            checkReferenceCount(fai)
+            [meta, fasta, fai, dict]
+        }
+        .collect()
+
     //
     // MODULE: Run FastQC
     //
@@ -86,9 +93,9 @@ workflow FASTQUORUM {
     ch_unmapped_bam = CORRECTUMIS.out.bam.mix(ch_fastqtobam.passthrough)
 
     //
-    // MODULE: Align with bwa mem
+    // MODULE: Align with bwa-mem3, then sort in template-coordinate order
     //
-    ALIGN_RAW_BAM(ch_unmapped_bam, ch_fasta, ch_fasta_fai, ch_dict, ch_bwa, "template-coordinate")
+    ALIGN_RAW_BAM(ch_unmapped_bam, ch_reference, ch_bwamem3, 'template-coordinate')
 
     //
     // Create a channel that:
@@ -104,7 +111,7 @@ workflow FASTQUORUM {
             def merge_meta = meta.findAll { k, _v -> !(k in ['lane', 'flowcell']) }
             [groupKey(merge_meta, meta.n_merge_pre_consensus), bam]
         }
-        .groupTuple()
+        .groupTuple(sort: { a, b -> a.name <=> b.name })
         .branch { meta, bam ->
             single: meta.n_merge_pre_consensus <= 1
             return [meta, bam[0]]
@@ -112,9 +119,9 @@ workflow FASTQUORUM {
         }
 
     //
-    // MODULE: Run samtools merge to merge across runs/lanes for the same sample
+    // MODULE: Run fgumi merge to merge across runs/lanes for the same sample
     //
-    MERGE_BAM(bam_to_merge.multiple.map { meta, bam -> [meta, bam, []] }, [[], [], [], []])
+    MERGE_BAM(bam_to_merge.multiple)
 
     //
     // Create a channel that contains the merged BAMs and those that did not need to be merged.
@@ -156,9 +163,9 @@ workflow FASTQUORUM {
         }
 
         //
-        // MODULE: Align with bwa mem
+        // MODULE: Align with bwa-mem3
         //
-        ALIGN_CONSENSUS_BAM(ch_consensus_bam, ch_fasta, ch_fasta_fai, ch_dict, ch_bwa, "none")
+        ALIGN_CONSENSUS_BAM(ch_consensus_bam, ch_reference, ch_bwamem3, 'none')
 
         //
         // MODULE: Run fgbio FilterConsensusReads
@@ -186,9 +193,9 @@ workflow FASTQUORUM {
         }
 
         //
-        // MODULE: Align with bwa mem
+        // MODULE: Align with bwa-mem3, then sort in coordinate order and index
         //
-        ALIGN_CONSENSUS_BAM(ch_consensus_bam, ch_fasta, ch_fasta_fai, ch_dict, ch_bwa, "coordinate")
+        ALIGN_CONSENSUS_BAM(ch_consensus_bam, ch_reference, ch_bwamem3, 'coordinate')
     }
 
     //
@@ -261,4 +268,20 @@ workflow FASTQUORUM {
 
     emit:
     multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    FUNCTIONS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+// fgumi sort (0.9.0) keeps 16 bits of the reference index in its template-coordinate sort key, so references past
+// the 65,536th interleave with earlier ones and GroupReadsByUmi splits UMI families. Remove once fgumi is fixed.
+def checkReferenceCount(fai) {
+    def max_references = 65536
+    def n_references = fai.countLines()
+    if (n_references > max_references) {
+        error("The reference has ${n_references} sequences: at most ${max_references} are supported until fgumi sort supports more.")
+    }
 }

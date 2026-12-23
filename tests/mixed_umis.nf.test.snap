@@ -4,17 +4,15 @@
             21,
             {
                 "ALIGN_CONSENSUS_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
                 "ALIGN_RAW_BAM": {
-                    "bwa": "0.7.18-r1243-dirty",
-                    "fgbio": "2.5.21",
-                    "samtools": "1.21"
+                    "bwamem3": "0.18.0",
+                    "fgumi": "0.9.0"
                 },
-                "BWAMEM1_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "BWAMEM3_INDEX": {
+                    "bwamem3": "0.18.0"
                 },
                 "CALLDDUPLEXCONSENSUSREADS": {
                     "fgbio": "2.5.21"
@@ -180,29 +178,29 @@
                 "SRR6109255_FIXED.correct-umis-metrics.txt:md5,0ea94cfef8bc0bac665f585a014f4181"
             ],
             [
-                "SRR6109255_FIXED.cons.unmapped.bam:md5,3cc5a3496539298b412c0e1e693c7a97",
-                "SRR6109255_RANDOM.cons.unmapped.bam:md5,561a32ede619dcb53f164c26e1709bbe",
-                "SRR6109255_FIXED.cons.filtered.bam:md5,3858853375f9334237f06d6ca190ad7b",
-                "SRR6109255_RANDOM.cons.filtered.bam:md5,427e89eae1321cd72cc2632de878410c",
-                "SRR6109255_FIXED.mapped.bam:md5,5f1603b2dcff8f1552a0ce8451f22353",
-                "SRR6109255_RANDOM.mapped.bam:md5,a219ae6f12290ffd81f51c30e8c87b8f",
-                "SRR6109255_FIXED.grouped.bam:md5,634e643e6126842c30f5a9aa6017466f",
-                "SRR6109255_RANDOM.grouped.bam:md5,f0eda53303fd62625fa2c786142754fe",
-                "SRR6109255_FIXED.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255_RANDOM.mapped.bam:md5,5e60821e68e8614b1ed06fa5455c3f9b",
-                "SRR6109255_FIXED.corrected.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
+                "SRR6109255_FIXED.cons.unmapped.bam:md5,9babceb59252aec130a1593744c8a98f",
+                "SRR6109255_RANDOM.cons.unmapped.bam:md5,c2918eb65b3a012453bfcd0e08b4481c",
+                "SRR6109255_FIXED.cons.filtered.bam:md5,c5ebf3e17238c48600b24753d211056d",
+                "SRR6109255_RANDOM.cons.filtered.bam:md5,118c2a0777b6346c590a83132a4f933e",
+                "SRR6109255_FIXED.mapped.bam:md5,f0314eac372fd9ff3061eee1dcc1b4d6",
+                "SRR6109255_RANDOM.mapped.bam:md5,a758f296ac0ca44a09dff3ca3a23bd9d",
+                "SRR6109255_FIXED.grouped.bam:md5,7e0cd63e66d20891d499572ca7c1bb5d",
+                "SRR6109255_RANDOM.grouped.bam:md5,db32f9e07d54ac0f9ea3dc3c99d1c5e1",
+                "SRR6109255_FIXED.mapped.bam:md5,2fce0a46f440d795cc912918cc8b5890",
+                "SRR6109255_RANDOM.mapped.bam:md5,5af38103158b462f0aa5706bba6298ea",
+                "SRR6109255_FIXED.corrected.bam:md5,481008b33cd6585a154f5a553c466633",
                 "SRR6109255_FIXED.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "SRR6109255_FIXED.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5",
-                "SRR6109255_RANDOM.unmapped.bam:md5,669c5a47ba1d0bcf8f68068b4da81cb5"
+                "SRR6109255_FIXED.unmapped.bam:md5,a1fe6713d25e55d67b9b6135f7fc51a8",
+                "SRR6109255_RANDOM.unmapped.bam:md5,d1e6e22863a594b9079b39b72914e5be"
             ],
             [
                 "WARN: UMI correction is enabled but groupreadsbyumi_strategy is 'Paired' with edits=1. Consider using 'Identity' or 'Paired' with edits=0 for corrected UMIs."
             ]
         ],
-        "timestamp": "2026-12-15T16:41:08.249009736",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
-        }
+            "nf-test": "0.9.3",
+            "nextflow": "26.04.0"
+        },
+        "timestamp": "2026-12-22T09:59:54.173667254"
     }
 }

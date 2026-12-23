@@ -1,0 +1,46 @@
+// nf-test launches workflows from a different directory, so fixtures need absolute paths.
+def fixture_root = new File(System.getenv('NFT_WORKDIR') ?: System.getProperty('java.io.tmpdir')).absoluteFile
+fixture_root.mkdirs()
+def fixtures = java.nio.file.Files.createTempDirectory(fixture_root.toPath(), 'index-memory-').toFile()
+def text = '>chr1\n' + 'ACGT' * 3000000 + '\n'
+new File(fixtures, 'reference.fa').text = text
+new java.util.zip.GZIPOutputStream(new FileOutputStream(new File(fixtures, 'reference.fa.gz'))).withCloseable { stream ->
+    stream.write(text.getBytes('US-ASCII'))
+}
+
+nextflow_workflow {
+    name 'Scheduled index memory'
+    script '../subworkflows/local/prepare_genome/main.nf'
+    workflow 'PREPARE_GENOME'
+    config './index_memory.config'
+
+    [false, true].each { compressed ->
+        [false, true].each { meth ->
+            test("decoded size reaches the index request: compressed=${compressed}, meth=${meth}") {
+                options '-stub'
+
+                when {
+                    params {
+                        outdir = "${outputDir}"
+                        test_index_meth = meth
+                    }
+                    workflow {
+                        """
+                        input[0] = channel.of([[id: 'reference'], file('${fixtures}/reference.fa${compressed ? '.gz' : ''}')])
+                        input[1] = null
+                        input[2] = null
+                        input[3] = null
+                        """
+                    }
+                }
+
+                then {
+                    assert workflow.success
+                    assert workflow.out.bwamem3.size() == 1
+                    def index = path(workflow.out.bwamem3[0][1])
+                    assert new File(index.toString(), 'requested-memory.txt').text.trim().toLong() == (meth ? 1120 : 560)
+                }
+            }
+        }
+    }
+}
