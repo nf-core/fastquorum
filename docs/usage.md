@@ -223,10 +223,11 @@ For example, the latest reference FASTA for human can be derived from Ensembl li
 ```
 latest_release=$(curl -s 'http://rest.ensembl.org/info/software?content-type=application/json' | grep -o '"release":[0-9]*' | cut -d: -f2)
 wget -L ftp://ftp.ensembl.org/pub/release-${latest_release}/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa.gz
-gunzip Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa.gz
 ```
 
 This FASTA can then be specified to the workflow with the `--fasta` parameter.
+The pipeline decompresses a gzipped FASTA first, so an existing `--dict` or `--fasta_fai` must be named after the uncompressed file (e.g. `genome.fa.fai`, not `genome.fa.gz.fai`).
+Use `--save_reference` to keep the uncompressed FASTA with the indices.
 
 #### Indices
 
