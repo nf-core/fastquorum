@@ -163,12 +163,12 @@ Practically speaking, the former will utilize the [`fgbio CallDuplexConsensusRea
 These options pertain to the [`fgbio GroupReadsByUmi`](https://fulcrumgenomics.github.io/fgbio/tools/latest/GroupReadsByUmi.html) tool and are prefixed by `groupreadsbyumi_`.
 
 The `--groupreadsbyumi_strategy` option overrides the tool's `--strategy` option.
-By default, the `--strategy paired` is used when `--duplex_seq true`, otherwise `--strategy adjacency`.
+By default, `Paired` is used when `--duplex_seq true`, otherwise `Adjacency`.
 
 :::warning The strategy used must match the library preparation (i.e. `Paired` for duplex-sequencing, otherwise one of `Identity`, `Edit`, or `Adjacency`).
 
 The `groupreadsbyumi_edits` option overrides the tool's `--edits` option.
-This provides the maximum number of allowable edits.
+This provides the maximum number of allowable edits, and must be 0 for the `Identity` strategy.
 
 ### Non-Random UMI Options
 
@@ -189,7 +189,7 @@ The `--correct_umis_max_mismatches` option sets the maximum number of mismatches
 Reads whose UMIs cannot be corrected are written to a reject BAM file for QC purposes and are excluded from downstream processing.
 
 :::warning
-When using UMI correction, consider setting `--groupreadsbyumi_strategy Identity` (or `Paired` with `--groupreadsbyumi_edits 0` for duplex sequencing), since UMIs have already been corrected to exact known sequences. The pipeline will emit a warning if a fuzzy-matching strategy is used with corrected UMIs.
+When using UMI correction, consider setting `--groupreadsbyumi_edits 0` together with `--groupreadsbyumi_strategy Identity` (or `Paired` for duplex sequencing), since UMIs have already been corrected to exact known sequences. The pipeline will emit a warning if a fuzzy-matching strategy is used with corrected UMIs.
 :::
 
 ### Consensus Calling Options

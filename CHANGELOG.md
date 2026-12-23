@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #172](https://github.com/nf-core/fastquorum/pull/172) - Raise minimum Nextflow version to 26.04.0
 - [PR #174](https://github.com/nf-core/fastquorum/pull/174) - Remove and ignore tests of nf-core modules and subworkflows
 - [PR #175](https://github.com/nf-core/fastquorum/pull/175) - Migrate params to static types, fixing command-line values such as `--duplex_seq false`
+- [PR #175](https://github.com/nf-core/fastquorum/pull/175) - Keep an explicit zero for `filter_min_reads` instead of using the default, and check the references, grouping strategy and consensus thresholds before running any task
+- [PR #175](https://github.com/nf-core/fastquorum/pull/175) - Report the references and defaults resolved for a run in the log, in the completion email, and as `Resolved settings` in the MultiQC report
 
 ## [[2.0.0]](https://github.com/nf-core/fastquorum/releases/tag/2.0.0) -- 2026-06-22
 

@@ -9,6 +9,7 @@
 */
 
 include { UTILS_NFSCHEMA_PLUGIN } from '../../nf-core/utils_nfschema_plugin'
+include { paramsSummaryMap } from 'plugin/nf-schema'
 include { samplesheetToList } from 'plugin/nf-schema'
 include { readStructure } from 'plugin/nf-fgbio'
 include { completionEmail } from '../../nf-core/utils_nfcore_pipeline'
@@ -135,7 +136,7 @@ workflow PIPELINE_INITIALISATION {
 
 workflow PIPELINE_COMPLETION {
     take:
-    effective_params // map: reference and consensus parameters used by the workflow
+    settings // map: parameters returned by resolveSettings
     email // string: email address
     email_on_fail // string: email address sent on pipeline failure
     plaintext_email // boolean: Send plain-text email instead of HTML
@@ -144,7 +145,7 @@ workflow PIPELINE_COMPLETION {
     multiqc_report // string: Path to MultiQC report
 
     main:
-    summary_params = effective_params_summary(effective_params)
+    summary_params = settingsSummary(settings)
     def multiqc_reports = multiqc_report.toList()
 
     //
@@ -176,73 +177,101 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-// nf-schema 2.7.3's exported functions read session params only. Reuse its pinned
-// policy and renderer classes for effective maps without replacing the session binding.
-def nf_schema_policy() {
-    def session = nextflow.Global.session
-    def loader = nextflow.plugin.Plugins.manager.getPluginClassLoader('nf-schema')
-    return loader.loadClass('nextflow.validation.config.ValidationConfig')
-        .newInstance(session.config.navigate('validation') as Map, session)
+
+//
+// Names of the parameters that hold a reference, each of which can come from the entry of `--genome`
+//
+def referenceNames() {
+    return ['fasta', 'fasta_fai', 'dict', 'bwa']
 }
 
-// Render effective values through nf-schema, including hiding, regex masking and defaults.
-def effective_params_summary(Map effective_params) {
-    def policy = nf_schema_policy()
-    def creator = policy.class.classLoader.loadClass('nextflow.validation.summary.SummaryCreator').newInstance(policy)
-    return creator.getSummaryMap([:], workflow, projectDir.toString(), effective_params)
+//
+// Resolve the parameters whose value depends on others, and return all parameters with those values filled in:
+// 1. The references come from the entry of `--genome` when not given.
+// 2. The grouping strategy and consensus thresholds default to values that depend on `--duplex_seq`. The thresholds are
+//    strings, as they hold one to three values.
+//
+def resolveSettings(input_params) {
+    def genome_files = input_params.genomes?.get(input_params.genome) ?: [:]
+    def references = referenceNames().collectEntries { name -> [name, input_params[name] ?: genome_files[name]] }
+    def defaults = input_params.duplex_seq
+        ? [groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1']
+        : [groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1', filter_min_reads: '3']
+    def consensus = defaults.collectEntries { name, default_value ->
+        // NB: zero is a valid threshold, so convert to a string before testing for truth
+        [name, input_params[name]?.toString()?.tokenize()?.join(' ') ?: default_value]
+    }
+    // fgbio accepts strategy names in any case
+    consensus.groupreadsbyumi_strategy = consensus.groupreadsbyumi_strategy.toLowerCase().capitalize()
+    return input_params + references + consensus
 }
 
-// Apply ParameterValidator's configured schema, serialization and ignore policy to an
-// explicit map. Reuse nf-schema's validator and diagnostic formatter rather than validating JSON ourselves.
-def validate_effective_params(Map effective_params) {
-    def policy = nf_schema_policy()
-    def loader = policy.class.classLoader
-    def generator = new groovy.json.JsonGenerator.Options()
-        .excludeNulls()
-        .addConverter(java.nio.file.Path) { path -> path.toUriString() }
-        .addConverter(nextflow.util.Duration) { duration -> duration.toMillis() }
-        .addConverter(nextflow.util.MemoryUnit) { memory -> memory.toBytes() }
-        .addConverter(nextflow.util.VersionNumber) { version -> version.toString() }
-    if (nextflow.NF.isSyntaxParserV2()) {
-        def cli_params = nextflow.Global.session.cliParams?.keySet()?.toList() ?: []
-        def types = loader.loadClass('nextflow.validation.utils.Types')
-        generator.addConverter(Map) { map ->
-            map.collectEntries { key, value ->
-                [key, cli_params.contains(key) && value instanceof String ? types.parseParamValue(value) : value]
-            }
+//
+// Stop the run if a tool would reject the resolved settings, as it would do so only after hours of work. nf-schema checks
+// each parameter as given, but not the references of `--genome` or rules that involve several values.
+//
+def validateSettings(settings) {
+    if (!settings.fasta) {
+        error("No reference FASTA: give --fasta, or a --genome that has one")
+    }
+    referenceNames().each { name ->
+        if (settings[name] && !file(settings[name]).exists()) {
+            def from_genome = settings.genomes?.get(settings.genome)?.get(name) == settings[name]
+            def source = from_genome ? "params.genomes.${settings.genome}.${name}; fix that entry or give --${name}" : "--${name}"
+            error("Reference does not exist: ${settings[name]} (from ${source})")
         }
     }
-    def input = loader.loadClass('org.json.JSONObject').newInstance(generator.build().toJson(effective_params))
-    def common = loader.loadClass('nextflow.validation.utils.Common')
-    def schema_path = common.getBasePath(projectDir.toString(), policy.parametersSchema.toString())
-    def validator = loader.loadClass('nextflow.validation.validators.JsonSchemaValidator').newInstance(policy)
-    def validation_result = validator.validate(input, schema_path)
-    def param_errors = validation_result.getErrors('parameter')
-    def errors = [] + param_errors
-    def unexpected_params = []
-    if (param_errors.isEmpty()) {
-        def parameter_validator = loader.loadClass('nextflow.validation.parameters.ParameterValidator').newInstance(policy)
-        validation_result.unevaluated.each { param ->
-            def dot_param = param.replaceAll('/', '.')
-            if (parameter_validator.nextflowOptions.contains(param)) {
-                errors.add("You used a core Nextflow option with two hyphens: '--${param}'. Please resubmit with '-${param}'".toString())
-            } else if (!policy.ignoreParams.any { name -> dot_param == name || dot_param.startsWith(name + '.') }) {
-                unexpected_params.add("* --${dot_param}: ${common.getValueFromJsonPointer('/' + param, input)}".toString())
-            }
+
+    def strategy = settings.groupreadsbyumi_strategy
+    def strategies = ['Identity', 'Edit', 'Adjacency', 'Paired']
+    if (!strategies.contains(strategy)) {
+        error("--groupreadsbyumi_strategy '${strategy}' must be one of: ${strategies.join(', ')}")
+    }
+    if ((strategy == 'Paired') != settings.duplex_seq) {
+        error("--groupreadsbyumi_strategy '${strategy}' requires --duplex_seq ${!settings.duplex_seq}: use 'Paired' for duplex-sequencing data only")
+    }
+    if (strategy == 'Identity' && settings.groupreadsbyumi_edits != 0) {
+        error("--groupreadsbyumi_strategy 'Identity' requires --groupreadsbyumi_edits 0")
+    }
+
+    ['call_min_reads', 'filter_min_reads'].each { name ->
+        def values = settings[name].tokenize().collect { value -> value.toInteger() }
+        if (values != values.sort(false).reverse()) {
+            error("--${name} '${settings[name]}' must be ordered from high to low")
         }
     }
-    if (unexpected_params) {
-        policy.logging.unrecognisedParams.log(
-            'The following invalid input values have been detected:\n\n' + unexpected_params.join('\n').trim() + '\n\n'
-        )
+    if (!settings.duplex_seq && !(settings.call_min_reads ==~ /0*[1-9][0-9]*/)) {
+        error("--call_min_reads '${settings.call_min_reads}' must be a single value of at least 1 when --duplex_seq is false")
     }
-    // Match ParameterValidator's diagnostic-prefix filtering, including defaultIgnoreParams.
-    def ignored = policy.ignoreParams.collect { name -> "* --${name}".toString() }
-    def filtered_errors = errors.findAll { message -> !ignored.any { prefix -> message.startsWith(prefix) } }
-    if (filtered_errors) {
-        throw loader.loadClass('nextflow.validation.exceptions.SchemaValidationException')
-            .newInstance("The following invalid input values have been detected:\n\n${filtered_errors.join('\n')}\n".toString(), errors)
+
+    def error_rates = settings.filter_max_base_error_rate.toString().tokenize()
+    if (!(error_rates.size() in 1..3) || !error_rates.every { rate -> rate.isBigDecimal() && rate.toBigDecimal() >= 0 && rate.toBigDecimal() <= 1 }) {
+        error("--filter_max_base_error_rate '${settings.filter_max_base_error_rate}' must be one to three space-separated numbers from 0 to 1")
     }
+}
+
+//
+// The settings that resolveSettings filled in and that the run uses, for reporting
+//
+def resolvedSettings(settings) {
+    // High-throughput mode filters with call_min_reads
+    def names = referenceNames() + ['groupreadsbyumi_strategy', 'call_min_reads'] + (settings.mode == 'rd' ? ['filter_min_reads'] : [])
+    return names.findAll { name -> settings[name] != null }.collectEntries { name -> [name, settings[name].toString()] }
+}
+
+//
+// Log the resolved settings, as the parameter summary at launch shows only those given by the user
+//
+def logResolvedSettings(settings) {
+    def lines = resolvedSettings(settings).collect { name, value -> "  ${name.padRight(26)}: ${value}" }
+    log.info((['Resolved settings'] + lines).join('\n'))
+}
+
+//
+// Summarise the parameters given by the user, plus the resolved settings
+//
+def settingsSummary(settings) {
+    return paramsSummaryMap(workflow, parameters_schema: 'nextflow_schema.json') + ['Resolved settings': resolvedSettings(settings)]
 }
 
 //
@@ -408,18 +437,6 @@ def validateInputSamplesheet(id, metas, fastqs) {
         def run_meta = shared_meta + [lane: lanes[index], flowcell: flowcells[index]]
         return [run_meta, fq]
     }
-}
-
-//
-// Get attribute from genome config file e.g. fasta
-//
-def getGenomeAttribute(attribute) {
-    if (params.genomes && params.genome && params.genomes.containsKey(params.genome)) {
-        if (params.genomes[params.genome].containsKey(attribute)) {
-            return params.genomes[params.genome][attribute]
-        }
-    }
-    return null
 }
 
 //

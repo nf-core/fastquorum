@@ -1,0 +1,154 @@
+// Stub runs on generated inputs: they check wiring and reporting, not the tools.
+// nf-test launches workflows from a different directory, so fixtures need absolute paths.
+def fixture_root = new File(System.getenv('NFT_WORKDIR') ?: System.getProperty('java.io.tmpdir')).absoluteFile
+fixture_root.mkdirs()
+def fixtures = java.nio.file.Files.createTempDirectory(fixture_root.toPath(), 'resolved-settings-').toFile()
+new File(fixtures, 'reads.fastq').text = '@read\nACGT\n+\nIIII\n'
+new File(fixtures, 'samples.csv').text = "sample,fastq_1,fastq_2,read_structure\nsample,${fixtures}/reads.fastq,,+T\n"
+new File(fixtures, 'reference.fa').text = '>chr1\nACGT\n'
+new File(fixtures, 'reference.fa.fai').text = 'chr1\t4\t6\t4\t5\n'
+new File(fixtures, 'reference.dict').text = '@SQ\tSN:chr1\tLN:4\n'
+new File(fixtures, 'bwa').mkdirs()
+new File(fixtures, 'bwa/reference.fa.amb').text = ''
+
+def references = [
+    fasta: "${fixtures}/reference.fa".toString(),
+    fasta_fai: "${fixtures}/reference.fa.fai".toString(),
+    dict: "${fixtures}/reference.dict".toString(),
+    bwa: "${fixtures}/bwa".toString(),
+]
+
+def scenarios = [
+    [
+        name: 'references of --genome and duplex defaults',
+        genome: references,
+        reported: references + [groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1'],
+        received: ['strategy=Paired', 'call_min_reads=1 1 0', 'filter_min_reads=3 1 1'],
+    ],
+    [
+        name: 'an explicit zero is not replaced by the default',
+        genome: references,
+        params: [filter_min_reads: 0],
+        reported: [filter_min_reads: '0'],
+        received: ['filter_min_reads=0'],
+    ],
+    [
+        name: 'ht mode does not report the filter_min_reads it ignores',
+        genome: references,
+        params: [mode: 'ht'],
+        reported: [call_min_reads: '1 1 0'],
+        not_reported: ['filter_min_reads'],
+        received: ['strategy=Paired', 'call_min_reads=1 1 0'],
+    ],
+    [
+        name: 'simplex defaults',
+        genome: references,
+        params: [duplex_seq: false],
+        reported: [groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1', filter_min_reads: '3'],
+        received: ['strategy=Adjacency', 'call_min_reads=1', 'filter_min_reads=3'],
+    ],
+    [
+        name: 'simplex defaults in ht mode',
+        genome: references,
+        params: [duplex_seq: false, mode: 'ht'],
+        reported: [groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1'],
+        not_reported: ['filter_min_reads'],
+        received: ['strategy=Adjacency', 'call_min_reads=1'],
+    ],
+    [
+        name: 'strategy names in any case and extra spaces in thresholds are accepted',
+        genome: references,
+        params: [groupreadsbyumi_strategy: 'paired', call_min_reads: '2  1 0 '],
+        reported: [groupreadsbyumi_strategy: 'Paired', call_min_reads: '2 1 0'],
+        received: ['strategy=Paired', 'call_min_reads=2 1 0'],
+    ],
+    [
+        name: 'the Identity strategy runs without edits',
+        genome: references,
+        params: [duplex_seq: false, groupreadsbyumi_strategy: 'Identity', groupreadsbyumi_edits: 0],
+        reported: [groupreadsbyumi_strategy: 'Identity'],
+        received: ['strategy=Identity'],
+    ],
+] + [
+    // Each of these stops the run before any task
+    [name: 'no reference FASTA', genome: references.findAll { key, value -> key != 'fasta' }, error: 'No reference FASTA'],
+    [name: 'four values in call_min_reads', params: [call_min_reads: '1 1 0 0'], error: '--call_min_reads (1 1 0 0)'],
+    [name: 'commas in filter_min_reads', params: [filter_min_reads: '3,1,1'], error: '--filter_min_reads (3,1,1)'],
+    [name: 'a negative filter_min_reads', params: [filter_min_reads: -1], error: '--filter_min_reads (-1)'],
+    [name: 'call_min_reads from low to high', params: [call_min_reads: '1 2 3'], error: "--call_min_reads '1 2 3' must be ordered from high to low"],
+    [name: 'filter_min_reads from low to high', params: [filter_min_reads: '1 2 3'], error: "--filter_min_reads '1 2 3' must be ordered from high to low"],
+    [name: 'several values in call_min_reads for simplex data', params: [duplex_seq: false, call_min_reads: '3 2 1'], error: "--call_min_reads '3 2 1' must be a single value of at least 1"],
+    [name: 'a zero call_min_reads for simplex data', params: [duplex_seq: false, call_min_reads: 0], error: "--call_min_reads '0' must be a single value of at least 1"],
+    [name: 'an error rate that is not a number', params: [filter_max_base_error_rate: 'abc'], error: "--filter_max_base_error_rate 'abc' must be"],
+    [name: 'an error rate above one', params: [filter_max_base_error_rate: 5], error: "--filter_max_base_error_rate '5' must be"],
+    [name: 'an unknown grouping strategy', params: [groupreadsbyumi_strategy: 'Nonsense'], error: "--groupreadsbyumi_strategy 'Nonsense' must be one of"],
+    [name: 'the Paired strategy for simplex data', params: [duplex_seq: false, groupreadsbyumi_strategy: 'paired'], error: "--groupreadsbyumi_strategy 'Paired' requires --duplex_seq true"],
+    [name: 'another strategy for duplex data', params: [groupreadsbyumi_strategy: 'Adjacency'], error: "--groupreadsbyumi_strategy 'Adjacency' requires --duplex_seq false"],
+    [name: 'the Identity strategy with edits', params: [duplex_seq: false, groupreadsbyumi_strategy: 'Identity'], error: '--groupreadsbyumi_edits 0'],
+].collect { scenario -> [genome: references] + scenario + [name: "stops on ${scenario.name}".toString()] } + references.keySet().collect { key ->
+    def missing = "${fixtures}/missing_${key}".toString()
+    [
+        name: "stops on a missing ${key} of --genome".toString(),
+        genome: references + [(key): missing],
+        error: "${missing} (from params.genomes.local.${key}".toString(),
+    ]
+}
+
+nextflow_pipeline {
+
+    name 'Resolved settings'
+    script '../main.nf'
+    config './resolved_settings.config'
+
+    scenarios.each { scenario ->
+        test(scenario.name) {
+            tag 'pipeline'
+            tag 'pipeline_fastquorum'
+            tag 'resolved_settings'
+            options '-stub'
+
+            when {
+                params {
+                    input = "${fixtures}/samples.csv"
+                    outdir = "${outputDir}"
+                    fasta = null
+                    igenomes_ignore = true
+                    genome = 'local'
+                    genomes = [local: scenario.genome]
+                    (scenario.params ?: [:]).each { key, value ->
+                        delegate."$key" = value
+                    }
+                }
+            }
+
+            then {
+                if (scenario.error) {
+                    assert workflow.failed
+                    assert workflow.trace.tasks().isEmpty()
+                    assert (workflow.stdout + workflow.stderr).join('\n').contains(scenario.error)
+                } else {
+                    assert workflow.success
+                    def log = new File("${metaDir}/nextflow.log").text.split('Resolved settings')[1]
+                    scenario.reported.each { key, value -> assert log.contains("${key.padRight(26)}: ${value}\n") }
+                    // The references given were used, not rebuilt
+                    assert workflow.trace.tasks().every { task -> !task.name.contains('PREPARE_GENOME') }
+
+                    // What the tools received, echoed by tests/resolved_settings.config
+                    def received = []
+                    def summary = null
+                    new File(workDir.toString()).eachFileRecurse { file ->
+                        if (file.name == '.command.log') received.addAll(file.readLines())
+                        if (file.name == 'workflow_summary_mqc.yaml') summary = file.text
+                    }
+                    scenario.received.each { line -> assert received.contains("TEST ${line}".toString()) }
+
+                    def group = summary.split('<b>Resolved settings</b>')[1].split('</dl>')[0]
+                    scenario.reported.each { key, value ->
+                        assert group.contains("<dt>${key}</dt><dd><samp>${value}</samp></dd>")
+                    }
+                    (scenario.not_reported ?: []).each { key -> assert !group.contains("<dt>${key}</dt>") }
+                }
+            }
+        }
+    }
+}

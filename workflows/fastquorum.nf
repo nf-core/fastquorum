@@ -4,7 +4,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { effective_params_summary } from '../subworkflows/local/utils_nfcore_fastquorum_pipeline'
+include { settingsSummary } from '../subworkflows/local/utils_nfcore_fastquorum_pipeline'
 include { paramsSummaryMultiqc } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_fastquorum_pipeline'
@@ -33,7 +33,7 @@ include { MULTIQC } from '../modules/nf-core/multiqc/main'
 
 workflow FASTQUORUM {
     take:
-    params // NB: must pass params; see https://github.com/nextflow-io/nextflow/issues/4982
+    settings // map: parameters returned by resolveSettings
     ch_samplesheet
     ch_bwa
     ch_dict
@@ -68,18 +68,18 @@ workflow FASTQUORUM {
 
     // Warn if UMI correction is in use with a fuzzy-matching grouping strategy
     ch_fastqtobam.correct.first().map { meta, bam ->
-        if (params.groupreadsbyumi_strategy != 'Identity' &&
-            !(params.groupreadsbyumi_strategy == 'Paired' && params.groupreadsbyumi_edits == 0)) {
+        if (settings.groupreadsbyumi_strategy != 'Identity' &&
+            !(settings.groupreadsbyumi_strategy == 'Paired' && settings.groupreadsbyumi_edits == 0)) {
             log.warn("UMI correction is enabled but groupreadsbyumi_strategy is " +
-                     "'${params.groupreadsbyumi_strategy}' with edits=${params.groupreadsbyumi_edits}. " +
+                     "'${settings.groupreadsbyumi_strategy}' with edits=${settings.groupreadsbyumi_edits}. " +
                      "Consider using 'Identity' or 'Paired' with edits=0 for corrected UMIs.")
         }
     }
 
     CORRECTUMIS(
         ch_fastqtobam.correct.map { meta, bam -> [meta, bam, file(meta.umi_file)] },
-        params.correct_umis_max_mismatches,
-        params.correct_umis_min_distance,
+        settings.correct_umis_max_mismatches,
+        settings.correct_umis_min_distance,
     )
 
     // Mix corrected and passthrough BAMs
@@ -124,10 +124,10 @@ workflow FASTQUORUM {
     //
     // MODULE: Run fgbio GroupReadsByUmi
     //
-    GROUPREADSBYUMI(bam_all, params.groupreadsbyumi_strategy, params.groupreadsbyumi_edits)
+    GROUPREADSBYUMI(bam_all, settings.groupreadsbyumi_strategy, settings.groupreadsbyumi_edits)
     ch_multiqc_files = ch_multiqc_files.mix(GROUPREADSBYUMI.out.histogram.map { meta_item -> meta_item[1] }.collect())
 
-    if (params.duplex_seq) {
+    if (settings.duplex_seq) {
         //
         // MODULE: Run fgbio CollectDuplexSeqMetrics
         //
@@ -135,12 +135,12 @@ workflow FASTQUORUM {
     }
 
     // TODO: duplex_seq can be inferred from the read structure, but that's out of scope for now
-    if (params.mode == 'rd') {
-        if (params.duplex_seq) {
+    if (settings.mode == 'rd') {
+        if (settings.duplex_seq) {
             //
             // MODULE: Run fgbio CallDuplexConsensusReads
             //
-            CALLDDUPLEXCONSENSUSREADS(GROUPREADSBYUMI.out.bam, params.call_min_reads, params.call_min_baseq)
+            CALLDDUPLEXCONSENSUSREADS(GROUPREADSBYUMI.out.bam, settings.call_min_reads, settings.call_min_baseq)
 
             // Add the consensus BAM to the channel for downstream processing
             CALLDDUPLEXCONSENSUSREADS.out.bam.set { ch_consensus_bam }
@@ -149,7 +149,7 @@ workflow FASTQUORUM {
             //
             // MODULE: Run fgbio CallMolecularConsensusReads
             //
-            CALLMOLECULARCONSENSUSREADS(GROUPREADSBYUMI.out.bam, params.call_min_reads, params.call_min_baseq)
+            CALLMOLECULARCONSENSUSREADS(GROUPREADSBYUMI.out.bam, settings.call_min_reads, settings.call_min_baseq)
 
             // Add the consensus BAM to the channel for downstream processing
             CALLMOLECULARCONSENSUSREADS.out.bam.set { ch_consensus_bam }
@@ -163,14 +163,14 @@ workflow FASTQUORUM {
         //
         // MODULE: Run fgbio FilterConsensusReads
         //
-        FILTERCONSENSUSREADS(ALIGN_CONSENSUS_BAM.out.bam, ch_fasta, params.filter_min_reads, params.filter_min_baseq, params.filter_max_base_error_rate)
+        FILTERCONSENSUSREADS(ALIGN_CONSENSUS_BAM.out.bam, ch_fasta, settings.filter_min_reads, settings.filter_min_baseq, settings.filter_max_base_error_rate)
     }
     else {
-        if (params.duplex_seq) {
+        if (settings.duplex_seq) {
             //
             // MODULE: Run fgbio CallDuplexConsensusReads and fgbio FilterConsensusReads
             //
-            CALLANDFILTERDUPLEXCONSENSUSREADS(GROUPREADSBYUMI.out.bam, ch_fasta, ch_fasta_fai, params.call_min_reads, params.call_min_baseq, params.filter_max_base_error_rate)
+            CALLANDFILTERDUPLEXCONSENSUSREADS(GROUPREADSBYUMI.out.bam, ch_fasta, ch_fasta_fai, settings.call_min_reads, settings.call_min_baseq, settings.filter_max_base_error_rate)
 
             // Add the consensus BAM to the channel for downstream processing
             CALLANDFILTERDUPLEXCONSENSUSREADS.out.bam.set { ch_consensus_bam }
@@ -179,7 +179,7 @@ workflow FASTQUORUM {
             //
             // MODULE: Run fgbio CallMolecularConsensusReads and fgbio FilterConsensusReads
             //
-            CALLANDFILTERMOLECULARCONSENSUSREADS(GROUPREADSBYUMI.out.bam, ch_fasta, ch_fasta_fai, params.call_min_reads, params.call_min_baseq, params.filter_max_base_error_rate)
+            CALLANDFILTERMOLECULARCONSENSUSREADS(GROUPREADSBYUMI.out.bam, ch_fasta, ch_fasta_fai, settings.call_min_reads, settings.call_min_baseq, settings.filter_max_base_error_rate)
 
             // Add the consensus BAM to the channel for downstream processing
             CALLANDFILTERMOLECULARCONSENSUSREADS.out.bam.set { ch_consensus_bam }
@@ -214,7 +214,7 @@ workflow FASTQUORUM {
     softwareVersionsToYAML(topic_versions.versions_file)
         .mix(topic_versions_string)
         .collectFile(
-            storeDir: "${params.outdir}/pipeline_info",
+            storeDir: "${settings.outdir}/pipeline_info",
             name: 'nf_core_' + 'fastquorum_software_' + 'mqc_' + 'versions.yml',
             sort: true,
             newLine: true,
@@ -225,12 +225,12 @@ workflow FASTQUORUM {
     //
     // MODULE: MultiQC
     //
-    summary_params      = effective_params_summary(params)
+    summary_params      = settingsSummary(settings)
     ch_workflow_summary = channel.value(paramsSummaryMultiqc(summary_params))
     ch_multiqc_files = ch_multiqc_files.mix(
         ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
-    ch_multiqc_custom_methods_description = params.multiqc_methods_description ?
-        file(params.multiqc_methods_description, checkIfExists: true) :
+    ch_multiqc_custom_methods_description = settings.multiqc_methods_description ?
+        file(settings.multiqc_methods_description, checkIfExists: true) :
         file("$projectDir/assets/methods_description_template.yml", checkIfExists: true)
     ch_methods_description                = channel.value(
         methodsDescriptionText(ch_multiqc_custom_methods_description))
@@ -248,10 +248,10 @@ workflow FASTQUORUM {
             [
                 [id: 'fastquorum'],
                 files,
-                params.multiqc_config
-                    ? [file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true), file(params.multiqc_config, checkIfExists: true)]
+                settings.multiqc_config
+                    ? [file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true), file(settings.multiqc_config, checkIfExists: true)]
                     : file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true),
-                params.multiqc_logo ? file(params.multiqc_logo, checkIfExists: true) : [],
+                settings.multiqc_logo ? file(settings.multiqc_logo, checkIfExists: true) : [],
                 [],
                 [],
             ]

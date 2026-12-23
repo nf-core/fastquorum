@@ -70,7 +70,7 @@ For additional information, use the `--verbose` flag to view the Nextflow consol
 nf-test test --tag pipeline --profile +docker --verbose
 ```
 
-Each `tests/*.nf.test` file lists scenarios: a name, the `params` to run with, and optional flags (`failure`, `stub`, `snapshot_include`).
+Each `tests/*.nf.test` file lists scenarios: a name, the `params` to run with, and optional flags (`failure`, `stub`, `snapshot_include`, or `options` for extra command-line options).
 `tests/lib/UTILS.groovy` runs every scenario and snapshots its task count, software versions, output file names, stable file contents, BAM read checksums and warnings.
 If you have added new functionality, add a scenario for it, then update the snapshots with the following command:
 

@@ -18,16 +18,16 @@
 include { FASTQUORUM } from './workflows/fastquorum'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
 include { PIPELINE_COMPLETION } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
+include { logResolvedSettings } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
+include { resolveSettings } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
+include { validateSettings } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
 include { PREPARE_GENOME } from './subworkflows/local/prepare_genome'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    GENOME PARAMETER VALUES
+    PARAMETER TYPES
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { getGenomeAttribute } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
-include { validate_effective_params } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
-
 params {
     // Defaults are in nextflow.config. Types convert command-line values, which are otherwise strings.
     // call_min_reads, filter_min_reads, filter_max_base_error_rate and help accept several types, so they are not declared.
@@ -43,7 +43,7 @@ params {
     duplex_seq: Boolean
 
     // Consensus options
-    groupreadsbyumi_strategy: String
+    groupreadsbyumi_strategy: String?
     groupreadsbyumi_edits: Integer
     correct_umis_max_mismatches: Integer
     correct_umis_min_distance: Integer
@@ -112,35 +112,22 @@ workflow {
         params.show_hidden,
     )
 
-    // Resolve once without mutating typed params; computation and reports use these values.
-    def effective_params = params + [
-        fasta: resolveReference('fasta'),
-        fasta_fai: resolveReference('fasta_fai'),
-        dict: resolveReference('dict'),
-        bwa: resolveReference('bwa'),
-        groupreadsbyumi_strategy: params.groupreadsbyumi_strategy ?: (params.duplex_seq ? 'Paired' : 'Adjacency'),
-        call_min_reads: params.call_min_reads == '' ? (params.duplex_seq ? '1 1 0' : '1') : params.call_min_reads,
-        filter_min_reads: params.duplex_seq
-            ? (params.filter_min_reads ?: '3 1 1')
-            : (params.filter_min_reads == '' ? '3' : params.filter_min_reads),
-    ]
-    if (params.validate_params) {
-        // Apply the configured nf-schema policy to late-resolved reference values too.
-        validate_effective_params(effective_params.findAll { _key, value -> value != null })
-    }
+    def settings = resolveSettings(params)
+    validateSettings(settings)
+    logResolvedSettings(settings)
 
     //
     // WORKFLOW: Run main workflow
     //
     NFCORE_FASTQUORUM(
-        effective_params,
+        settings,
         PIPELINE_INITIALISATION.out.samplesheet
     )
     //
     // SUBWORKFLOW: Run completion tasks
     //
     PIPELINE_COMPLETION(
-        effective_params,
+        settings,
         params.email,
         params.email_on_fail,
         params.plaintext_email,
@@ -158,26 +145,17 @@ workflow {
 
 workflow NFCORE_FASTQUORUM {
     take:
-    params // map: effective reference and consensus parameters
+    settings // map: parameters returned by resolveSettings
     samplesheet // channel: samplesheet read in from --input
 
     main:
-    def fasta = params.fasta
-    def fasta_fai = params.fasta_fai
-    def dict = params.dict
-    def bwa = params.bwa
+    def fasta = settings.fasta
+    def fasta_fai = settings.fasta_fai
+    def dict = settings.dict
+    def bwa = settings.bwa
 
     // Initialize fasta file with meta map:
     def ch_fasta = fasta ? channel.fromPath(fasta).map { it -> [[id: it.baseName], it] }.collect() : channel.empty()
-
-    if (params.duplex_seq && !(params.groupreadsbyumi_strategy in ['', 'Paired'])) {
-        log.error("config groupreadsbyumi_strategy must be 'Paired' for duplex-sequencing data")
-        exit(1)
-    }
-    if (!params.duplex_seq && params.groupreadsbyumi_strategy == 'Paired') {
-        log.error("config groupreadsbyumi_strategy cannot be 'Paired' for non-duplex-sequencing data")
-        exit(1)
-    }
 
     // WORKFLOW: build indexes if needed
     PREPARE_GENOME(ch_fasta, bwa, dict, fasta_fai)
@@ -197,7 +175,7 @@ workflow NFCORE_FASTQUORUM {
     // WORKFLOW: Run pipeline
     //
     FASTQUORUM(
-        params,
+        settings,
         samplesheet,
         ch_bwa,
         ch_dict,
@@ -207,9 +185,4 @@ workflow NFCORE_FASTQUORUM {
 
     emit:
     multiqc_report = FASTQUORUM.out.multiqc_report // channel: /path/to/multiqc_report.html
-}
-
-// Falls back to --genome when the param is not set
-def resolveReference(String name) {
-    return params[name] ?: getGenomeAttribute(name)
 }
