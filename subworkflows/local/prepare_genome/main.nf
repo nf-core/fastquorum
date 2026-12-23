@@ -5,6 +5,7 @@
 // Initialize channels based on params or indices that were just built
 // Each index is built only when its path is not given
 
+include { GUNZIP as GUNZIP_FASTA } from '../../../modules/nf-core/gunzip/main'
 include { BWAMEM3_INDEX } from '../../../modules/nf-core/bwamem3/index/main'
 include { SAMTOOLS_FAIDX } from '../../../modules/nf-core/samtools/faidx/main'
 include { SAMTOOLS_DICT } from '../../../modules/nf-core/samtools/dict/main'
@@ -19,25 +20,22 @@ workflow PREPARE_GENOME {
     main:
     versions = channel.empty()
 
-    BWAMEM3_INDEX(fasta.filter { !bwamem3_in }.map { meta, reference ->
-        [meta + [fasta_size: reference_size(reference)], reference]
-    })
-    SAMTOOLS_FAIDX(fasta.filter { !fasta_fai_in }.map { meta, f -> [meta, f, []] }, false)
-    SAMTOOLS_DICT(fasta.filter { !dict_in })
+    // samtools faidx cannot read gzip, and BWAMEM3_INDEX sizes its memory from the size of the FASTA
+    fasta.branch { _meta, reference ->
+        gzipped: reference.name.endsWith('.gz')
+        plain: true
+    }.set { ch_input }
+    GUNZIP_FASTA(ch_input.gzipped)
+    ch_fasta = ch_input.plain.mix(GUNZIP_FASTA.out.gunzip).collect()
+
+    BWAMEM3_INDEX(ch_fasta.filter { !bwamem3_in })
+    SAMTOOLS_FAIDX(ch_fasta.filter { !fasta_fai_in }.map { meta, f -> [meta, f, []] }, false)
+    SAMTOOLS_DICT(ch_fasta.filter { !dict_in })
 
     emit:
+    fasta = ch_fasta // channel: [ meta, uncompressed fasta ]
     bwamem3 = BWAMEM3_INDEX.out.index.collect() // path: bwamem3/*
     dict = SAMTOOLS_DICT.out.dict.collect() // path: genome.fasta.dict
     fasta_fai = SAMTOOLS_FAIDX.out.fai.collect() // path: genome.fasta.fai
     versions // channel: [ versions.yml ]
-}
-
-// Index memory scales with the decoded FASTA, not the size of its gzip container.
-def reference_size(reference) {
-    if (!reference.name.endsWith('.gz')) {
-        return reference.size()
-    }
-    return new java.util.zip.GZIPInputStream(reference.newInputStream()).withCloseable { stream ->
-        stream.transferTo(java.io.OutputStream.nullOutputStream())
-    }
 }

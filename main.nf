@@ -144,7 +144,7 @@ workflow NFCORE_FASTQUORUM {
         samplesheet,
         bwamem3,
         dict,
-        fasta,
+        PREPARE_GENOME.out.fasta,
         fasta_fai,
     )
 
