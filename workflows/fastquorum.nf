@@ -45,7 +45,7 @@ workflow FASTQUORUM {
     ch_multiqc_files = channel.empty()
     ch_reference = ch_fasta.combine(ch_fasta_fai).combine(ch_dict)
         .map { meta, fasta, _meta2, fai, _meta3, dict ->
-            checkReferenceCount(fai)
+            check_reference_count(dict)
             [meta, fasta, fai, dict]
         }
         .collect()
@@ -276,11 +276,12 @@ workflow FASTQUORUM {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// fgumi sort (0.9.0) keeps 16 bits of the reference index in its template-coordinate sort key, so references past
-// the 65,536th interleave with earlier ones and GroupReadsByUmi splits UMI families. Remove once fgumi is fixed.
-def checkReferenceCount(fai) {
-    def max_references = 65536
-    def n_references = fai.countLines()
+// fgumi 0.9.0 keeps 16 bits of the reference index in its template-coordinate sort key, and the last value marks an
+// unmapped mate. Past 65,535 sequences, reads are silently misordered and GroupReadsByUmi can split UMI families.
+// Remove when ALIGN_BAM and FGUMI_MERGE use a release with https://github.com/fulcrumgenomics/fgumi/pull/1220.
+def check_reference_count(dict) {
+    def max_references = 65535
+    def n_references = dict.readLines().count { line -> line.startsWith('@SQ') }
     if (n_references > max_references) {
         error("The reference has ${n_references} sequences: at most ${max_references} are supported until fgumi sort supports more.")
     }
