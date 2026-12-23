@@ -26,6 +26,7 @@ include { PREPARE_GENOME } from './subworkflows/local/prepare_genome'
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 include { getGenomeAttribute } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
+include { validate_effective_params } from './subworkflows/local/utils_nfcore_fastquorum_pipeline'
 
 params {
     // Defaults are in nextflow.config. Types convert command-line values, which are otherwise strings.
@@ -111,16 +112,35 @@ workflow {
         params.show_hidden,
     )
 
+    // Resolve once without mutating typed params; computation and reports use these values.
+    def effective_params = params + [
+        fasta: resolveReference('fasta'),
+        fasta_fai: resolveReference('fasta_fai'),
+        dict: resolveReference('dict'),
+        bwa: resolveReference('bwa'),
+        groupreadsbyumi_strategy: params.groupreadsbyumi_strategy ?: (params.duplex_seq ? 'Paired' : 'Adjacency'),
+        call_min_reads: params.call_min_reads == '' ? (params.duplex_seq ? '1 1 0' : '1') : params.call_min_reads,
+        filter_min_reads: params.duplex_seq
+            ? (params.filter_min_reads ?: '3 1 1')
+            : (params.filter_min_reads == '' ? '3' : params.filter_min_reads),
+    ]
+    if (params.validate_params) {
+        // Apply the configured nf-schema policy to late-resolved reference values too.
+        validate_effective_params(effective_params.findAll { _key, value -> value != null })
+    }
+
     //
     // WORKFLOW: Run main workflow
     //
     NFCORE_FASTQUORUM(
+        effective_params,
         PIPELINE_INITIALISATION.out.samplesheet
     )
     //
     // SUBWORKFLOW: Run completion tasks
     //
     PIPELINE_COMPLETION(
+        effective_params,
         params.email,
         params.email_on_fail,
         params.plaintext_email,
@@ -138,13 +158,14 @@ workflow {
 
 workflow NFCORE_FASTQUORUM {
     take:
+    params // map: effective reference and consensus parameters
     samplesheet // channel: samplesheet read in from --input
 
     main:
-    def fasta = resolveReference('fasta')
-    def fasta_fai = resolveReference('fasta_fai')
-    def dict = resolveReference('dict')
-    def bwa = resolveReference('bwa')
+    def fasta = params.fasta
+    def fasta_fai = params.fasta_fai
+    def dict = params.dict
+    def bwa = params.bwa
 
     // Initialize fasta file with meta map:
     def ch_fasta = fasta ? channel.fromPath(fasta).map { it -> [[id: it.baseName], it] }.collect() : channel.empty()
@@ -157,13 +178,6 @@ workflow NFCORE_FASTQUORUM {
         log.error("config groupreadsbyumi_strategy cannot be 'Paired' for non-duplex-sequencing data")
         exit(1)
     }
-
-    // Set various consensus calling and filtering parameters if not given
-    def consensus_params = [
-        groupreadsbyumi_strategy: params.groupreadsbyumi_strategy ?: (params.duplex_seq ? 'Paired' : 'Adjacency'),
-        call_min_reads: params.call_min_reads == '' ? (params.duplex_seq ? '1 1 0' : '1') : params.call_min_reads,
-        filter_min_reads: params.filter_min_reads == '' ? (params.duplex_seq ? '3 1 1' : '3') : params.filter_min_reads,
-    ]
 
     // WORKFLOW: build indexes if needed
     PREPARE_GENOME(ch_fasta, bwa, dict, fasta_fai)
@@ -183,7 +197,7 @@ workflow NFCORE_FASTQUORUM {
     // WORKFLOW: Run pipeline
     //
     FASTQUORUM(
-        params + consensus_params,
+        params,
         samplesheet,
         ch_bwa,
         ch_dict,

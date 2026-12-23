@@ -9,7 +9,6 @@
 */
 
 include { UTILS_NFSCHEMA_PLUGIN } from '../../nf-core/utils_nfschema_plugin'
-include { paramsSummaryMap } from 'plugin/nf-schema'
 include { samplesheetToList } from 'plugin/nf-schema'
 include { readStructure } from 'plugin/nf-fgbio'
 include { completionEmail } from '../../nf-core/utils_nfcore_pipeline'
@@ -136,6 +135,7 @@ workflow PIPELINE_INITIALISATION {
 
 workflow PIPELINE_COMPLETION {
     take:
+    effective_params // map: reference and consensus parameters used by the workflow
     email // string: email address
     email_on_fail // string: email address sent on pipeline failure
     plaintext_email // boolean: Send plain-text email instead of HTML
@@ -144,7 +144,7 @@ workflow PIPELINE_COMPLETION {
     multiqc_report // string: Path to MultiQC report
 
     main:
-    summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+    summary_params = effective_params_summary(effective_params)
     def multiqc_reports = multiqc_report.toList()
 
     //
@@ -176,6 +176,75 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+// nf-schema 2.7.3's exported functions read session params only. Reuse its pinned
+// policy and renderer classes for effective maps without replacing the session binding.
+def nf_schema_policy() {
+    def session = nextflow.Global.session
+    def loader = nextflow.plugin.Plugins.manager.getPluginClassLoader('nf-schema')
+    return loader.loadClass('nextflow.validation.config.ValidationConfig')
+        .newInstance(session.config.navigate('validation') as Map, session)
+}
+
+// Render effective values through nf-schema, including hiding, regex masking and defaults.
+def effective_params_summary(Map effective_params) {
+    def policy = nf_schema_policy()
+    def creator = policy.class.classLoader.loadClass('nextflow.validation.summary.SummaryCreator').newInstance(policy)
+    return creator.getSummaryMap([:], workflow, projectDir.toString(), effective_params)
+}
+
+// Apply ParameterValidator's configured schema, serialization and ignore policy to an
+// explicit map. Reuse nf-schema's validator and diagnostic formatter rather than validating JSON ourselves.
+def validate_effective_params(Map effective_params) {
+    def policy = nf_schema_policy()
+    def loader = policy.class.classLoader
+    def generator = new groovy.json.JsonGenerator.Options()
+        .excludeNulls()
+        .addConverter(java.nio.file.Path) { path -> path.toUriString() }
+        .addConverter(nextflow.util.Duration) { duration -> duration.toMillis() }
+        .addConverter(nextflow.util.MemoryUnit) { memory -> memory.toBytes() }
+        .addConverter(nextflow.util.VersionNumber) { version -> version.toString() }
+    if (nextflow.NF.isSyntaxParserV2()) {
+        def cli_params = nextflow.Global.session.cliParams?.keySet()?.toList() ?: []
+        def types = loader.loadClass('nextflow.validation.utils.Types')
+        generator.addConverter(Map) { map ->
+            map.collectEntries { key, value ->
+                [key, cli_params.contains(key) && value instanceof String ? types.parseParamValue(value) : value]
+            }
+        }
+    }
+    def input = loader.loadClass('org.json.JSONObject').newInstance(generator.build().toJson(effective_params))
+    def common = loader.loadClass('nextflow.validation.utils.Common')
+    def schema_path = common.getBasePath(projectDir.toString(), policy.parametersSchema.toString())
+    def validator = loader.loadClass('nextflow.validation.validators.JsonSchemaValidator').newInstance(policy)
+    def validation_result = validator.validate(input, schema_path)
+    def param_errors = validation_result.getErrors('parameter')
+    def errors = [] + param_errors
+    def unexpected_params = []
+    if (param_errors.isEmpty()) {
+        def parameter_validator = loader.loadClass('nextflow.validation.parameters.ParameterValidator').newInstance(policy)
+        validation_result.unevaluated.each { param ->
+            def dot_param = param.replaceAll('/', '.')
+            if (parameter_validator.nextflowOptions.contains(param)) {
+                errors.add("You used a core Nextflow option with two hyphens: '--${param}'. Please resubmit with '-${param}'".toString())
+            } else if (!policy.ignoreParams.any { name -> dot_param == name || dot_param.startsWith(name + '.') }) {
+                unexpected_params.add("* --${dot_param}: ${common.getValueFromJsonPointer('/' + param, input)}".toString())
+            }
+        }
+    }
+    if (unexpected_params) {
+        policy.logging.unrecognisedParams.log(
+            'The following invalid input values have been detected:\n\n' + unexpected_params.join('\n').trim() + '\n\n'
+        )
+    }
+    // Match ParameterValidator's diagnostic-prefix filtering, including defaultIgnoreParams.
+    def ignored = policy.ignoreParams.collect { name -> "* --${name}".toString() }
+    def filtered_errors = errors.findAll { message -> !ignored.any { prefix -> message.startsWith(prefix) } }
+    if (filtered_errors) {
+        throw loader.loadClass('nextflow.validation.exceptions.SchemaValidationException')
+            .newInstance("The following invalid input values have been detected:\n\n${filtered_errors.join('\n')}\n".toString(), errors)
+    }
+}
+
 //
 // Check and validate pipeline parameters
 //
