@@ -188,8 +188,8 @@ def referenceNames() {
 //
 // Resolve the parameters whose value depends on others, and return all parameters with those values filled in:
 // 1. The references come from the entry of `--genome` when not given.
-// 2. The grouping strategy and consensus thresholds default to values that depend on `--duplex_seq`. The thresholds are
-//    strings, as they hold one to three values.
+// 2. The grouping strategy and read thresholds default to values that depend on `--duplex_seq`.
+// The thresholds are strings, as they hold one to three values.
 //
 def resolveSettings(input_params) {
     def genome_files = input_params.genomes?.get(input_params.genome) ?: [:]
@@ -203,7 +203,15 @@ def resolveSettings(input_params) {
     }
     // fgbio accepts strategy names in any case
     consensus.groupreadsbyumi_strategy = consensus.groupreadsbyumi_strategy.toLowerCase().capitalize()
-    return input_params + references + consensus
+    def error_rate = [filter_max_base_error_rate: input_params.filter_max_base_error_rate?.toString()?.tokenize()?.join(' ')]
+    return input_params + references + consensus + error_rate
+}
+
+//
+// Names of the read thresholds that the run uses: high-throughput mode filters with call_min_reads
+//
+def readThresholdNames(settings) {
+    return settings.mode == 'rd' ? ['call_min_reads', 'filter_min_reads'] : ['call_min_reads']
 }
 
 //
@@ -212,10 +220,13 @@ def resolveSettings(input_params) {
 //
 def validateSettings(settings) {
     if (!settings.fasta) {
-        error("No reference FASTA: give --fasta, or a --genome that has one")
+        def source = settings.genome ? "params.genomes has none for --genome ${settings.genome}; give --fasta" : 'give --fasta, or a --genome that has one'
+        error("No reference FASTA: ${source}")
     }
     referenceNames().each { name ->
-        if (settings[name] && !file(settings[name]).exists()) {
+        // NB: file() returns a list for a path with wildcards
+        def files = settings[name] ? [file(settings[name])].flatten() : []
+        if (settings[name] && (!files || !files.every { path -> path.exists() })) {
             def from_genome = settings.genomes?.get(settings.genome)?.get(name) == settings[name]
             def source = from_genome ? "params.genomes.${settings.genome}.${name}; fix that entry or give --${name}" : "--${name}"
             error("Reference does not exist: ${settings[name]} (from ${source})")
@@ -234,9 +245,13 @@ def validateSettings(settings) {
         error("--groupreadsbyumi_strategy 'Identity' requires --groupreadsbyumi_edits 0")
     }
 
-    ['call_min_reads', 'filter_min_reads'].each { name ->
-        def values = settings[name].tokenize().collect { value -> value.toInteger() }
-        if (values != values.sort(false).reverse()) {
+    readThresholdNames(settings).each { name ->
+        def values = settings[name].tokenize()
+        if (!values.every { value -> value.isInteger() }) {
+            error("--${name} '${settings[name]}' must be one to three space-separated whole numbers")
+        }
+        def numbers = values.collect { value -> value.toInteger() }
+        if (numbers != numbers.sort(false).reverse()) {
             error("--${name} '${settings[name]}' must be ordered from high to low")
         }
     }
@@ -248,14 +263,17 @@ def validateSettings(settings) {
     if (!(error_rates.size() in 1..3) || !error_rates.every { rate -> rate.isBigDecimal() && rate.toBigDecimal() >= 0 && rate.toBigDecimal() <= 1 }) {
         error("--filter_max_base_error_rate '${settings.filter_max_base_error_rate}' must be one to three space-separated numbers from 0 to 1")
     }
+    // The second and third values are for the two single-strand consensuses, the third for the one with the higher rate
+    if (error_rates.size() == 3 && error_rates[1].toBigDecimal() > error_rates[2].toBigDecimal()) {
+        error("--filter_max_base_error_rate '${settings.filter_max_base_error_rate}' must have a third value at least as high as the second")
+    }
 }
 
 //
 // The settings that resolveSettings filled in and that the run uses, for reporting
 //
 def resolvedSettings(settings) {
-    // High-throughput mode filters with call_min_reads
-    def names = referenceNames() + ['groupreadsbyumi_strategy', 'call_min_reads'] + (settings.mode == 'rd' ? ['filter_min_reads'] : [])
+    def names = referenceNames() + ['groupreadsbyumi_strategy'] + readThresholdNames(settings)
     return names.findAll { name -> settings[name] != null }.collectEntries { name -> [name, settings[name].toString()] }
 }
 

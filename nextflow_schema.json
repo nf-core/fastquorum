@@ -79,6 +79,7 @@
                 },
                 "groupreadsbyumi_edits": {
                     "type": "integer",
+                    "minimum": 0,
                     "description": "Maximum number of edits",
                     "fa_icon": "fas fa-book",
                     "help_text": "Maximum number of allowable edits for fgbio's GroupReadsByUmi.",
@@ -94,6 +95,7 @@
             "properties": {
                 "correct_umis_max_mismatches": {
                     "type": "integer",
+                    "minimum": 0,
                     "default": 2,
                     "description": "Maximum mismatches when correcting UMIs",
                     "fa_icon": "fas fa-hashtag",
@@ -101,6 +103,7 @@
                 },
                 "correct_umis_min_distance": {
                     "type": "integer",
+                    "minimum": 0,
                     "default": 1,
                     "description": "Minimum distance between best and next-best UMI match",
                     "fa_icon": "fas fa-hashtag",
@@ -125,6 +128,8 @@
                 },
                 "call_min_baseq": {
                     "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127,
                     "description": "Minimum input base quality",
                     "fa_icon": "fas fa-book",
                     "help_text": "The minimum input base quality to use when calling a consensus for fgbio's CallMolecularConsensusReads/CallDuplexConsensusReads.",
@@ -145,20 +150,22 @@
                     "errorMessage": "must be one to three space-separated whole numbers",
                     "description": "Minimum reads to keep a consensus",
                     "fa_icon": "fas fa-book",
-                    "help_text": "The minimum reads to keep a consensus for fgbio's FilterConsensusReads: one to three space-separated values from high to low. Not used in high-throughput mode, which filters with `--call_min_reads`. If not set, defaults to `3 1 1` for duplex sequencing data, and `3` otherwise."
+                    "help_text": "The minimum reads to keep a consensus for fgbio's FilterConsensusReads: one to three space-separated values from high to low, of which only the first is used for non-duplex data. Not used in high-throughput mode, which filters with `--call_min_reads`. If not set, defaults to `3 1 1` for duplex sequencing data, and `3` otherwise."
                 },
                 "filter_min_baseq": {
                     "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127,
                     "description": "Minimum consensus base quality",
                     "fa_icon": "fas fa-book",
-                    "help_text": "The minimum consensus base quality to keep when calling a consensus for fgbio's FilterConsensusReads.",
+                    "help_text": "The minimum consensus base quality to keep when calling a consensus for fgbio's FilterConsensusReads. Not used in high-throughput mode, which filters with `--call_min_baseq`.",
                     "default": 10
                 },
                 "filter_max_base_error_rate": {
                     "type": ["number", "string"],
                     "description": "The maximum error rate for a single consensus base",
                     "fa_icon": "fas fa-book",
-                    "help_text": "The maximum error rate for a single consensus base when filtering a consensus for fgbio's FilterConsensusReads: one to three space-separated values from 0 to 1.",
+                    "help_text": "The maximum error rate for a single consensus base when filtering a consensus for fgbio's FilterConsensusReads: one to three space-separated values from 0 to 1, of which only the first is used for non-duplex data. The third value must be at least as high as the second.",
                     "default": 0.1
                 }
             }

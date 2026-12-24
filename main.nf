@@ -155,7 +155,7 @@ workflow NFCORE_FASTQUORUM {
     def bwa = settings.bwa
 
     // Initialize fasta file with meta map:
-    def ch_fasta = fasta ? channel.fromPath(fasta).map { it -> [[id: it.baseName], it] }.collect() : channel.empty()
+    def ch_fasta = channel.fromPath(fasta).map { it -> [[id: it.baseName], it] }.collect()
 
     // WORKFLOW: build indexes if needed
     PREPARE_GENOME(ch_fasta, bwa, dict, fasta_fai)

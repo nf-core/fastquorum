@@ -63,6 +63,27 @@ def scenarios = [
         received: ['strategy=Paired', 'call_min_reads=2 1 0'],
     ],
     [
+        name: 'valid thresholds of several values are accepted',
+        genome: references,
+        params: [call_min_reads: '10 9 0', filter_min_reads: '10 9 9', filter_max_base_error_rate: '1  0 0.05'],
+        reported: [call_min_reads: '10 9 0', filter_min_reads: '10 9 9'],
+        received: ['call_min_reads=10 9 0', 'filter_min_reads=10 9 9', 'max_base_error_rate=1 0 0.05'],
+    ],
+    [
+        name: 'ht mode ignores an invalid order of filter_min_reads',
+        genome: references,
+        params: [mode: 'ht', filter_min_reads: '1 2 3'],
+        reported: [call_min_reads: '1 1 0'],
+        not_reported: ['filter_min_reads'],
+        received: ['call_min_reads=1 1 0'],
+    ],
+    [
+        name: 'a reference with a wildcard is accepted',
+        genome: references + [dict: "${fixtures}/*.dict".toString()],
+        reported: [dict: "${fixtures}/*.dict".toString()],
+        received: ['strategy=Paired'],
+    ],
+    [
         name: 'the Identity strategy runs without edits',
         genome: references,
         params: [duplex_seq: false, groupreadsbyumi_strategy: 'Identity', groupreadsbyumi_edits: 0],
@@ -71,7 +92,7 @@ def scenarios = [
     ],
 ] + [
     // Each of these stops the run before any task
-    [name: 'no reference FASTA', genome: references.findAll { key, value -> key != 'fasta' }, error: 'No reference FASTA'],
+    [name: 'no reference FASTA', genome: references.findAll { key, value -> key != 'fasta' }, error: 'No reference FASTA: params.genomes has none for --genome local'],
     [name: 'four values in call_min_reads', params: [call_min_reads: '1 1 0 0'], error: '--call_min_reads (1 1 0 0)'],
     [name: 'commas in filter_min_reads', params: [filter_min_reads: '3,1,1'], error: '--filter_min_reads (3,1,1)'],
     [name: 'a negative filter_min_reads', params: [filter_min_reads: -1], error: '--filter_min_reads (-1)'],
@@ -80,6 +101,12 @@ def scenarios = [
     [name: 'several values in call_min_reads for simplex data', params: [duplex_seq: false, call_min_reads: '3 2 1'], error: "--call_min_reads '3 2 1' must be a single value of at least 1"],
     [name: 'a zero call_min_reads for simplex data', params: [duplex_seq: false, call_min_reads: 0], error: "--call_min_reads '0' must be a single value of at least 1"],
     [name: 'an error rate that is not a number', params: [filter_max_base_error_rate: 'abc'], error: "--filter_max_base_error_rate 'abc' must be"],
+    [name: 'a threshold too large for an integer', params: [call_min_reads: '99999999999'], error: "--call_min_reads '99999999999' must be"],
+    [name: 'a second error rate above the third', params: [filter_max_base_error_rate: '0.3 0.2 0.1'], error: "--filter_max_base_error_rate '0.3 0.2 0.1' must have a third value at least as high"],
+    [name: 'four error rates', params: [filter_max_base_error_rate: '0.1 0.1 0.1 0.1'], error: "--filter_max_base_error_rate '0.1 0.1 0.1 0.1' must be one to three"],
+    [name: 'a negative error rate', params: [filter_max_base_error_rate: -0.1], error: "--filter_max_base_error_rate '-0.1' must be"],
+    [name: 'negative edits', params: [groupreadsbyumi_edits: -1], error: '--groupreadsbyumi_edits (-1)'],
+    [name: 'a base quality above the limit', params: [filter_min_baseq: 128], error: '--filter_min_baseq (128)'],
     [name: 'an error rate above one', params: [filter_max_base_error_rate: 5], error: "--filter_max_base_error_rate '5' must be"],
     [name: 'an unknown grouping strategy', params: [groupreadsbyumi_strategy: 'Nonsense'], error: "--groupreadsbyumi_strategy 'Nonsense' must be one of"],
     [name: 'the Paired strategy for simplex data', params: [duplex_seq: false, groupreadsbyumi_strategy: 'paired'], error: "--groupreadsbyumi_strategy 'Paired' requires --duplex_seq true"],
@@ -146,7 +173,10 @@ nextflow_pipeline {
                     scenario.reported.each { key, value ->
                         assert group.contains("<dt>${key}</dt><dd><samp>${value}</samp></dd>")
                     }
-                    (scenario.not_reported ?: []).each { key -> assert !group.contains("<dt>${key}</dt>") }
+                    (scenario.not_reported ?: []).each { key ->
+                        assert !group.contains("<dt>${key}</dt>")
+                        assert !log.contains("${key.padRight(26)}: ")
+                    }
                 }
             }
         }
