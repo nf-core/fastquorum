@@ -4,15 +4,23 @@ nextflow_workflow {
     script './helpers/alignment_index.nf'
     workflow 'ALIGNMENT_INDEX_REGRESSION'
 
-    ['none', 'meth'].each { extra_index ->
-        test("align with a normal index and extra index=${extra_index}") {
+    [
+        [name: 'a normal index', extra_index: 'none', dict_order: 'same'],
+        [name: 'an extra methylation index', extra_index: 'meth', dict_order: 'same'],
+        // fgumi zipper takes the sequences from the dict, which must not move reads to another one
+        [name: 'a dict in another order than the index', extra_index: 'none', dict_order: 'reversed'],
+    ].each { scenario ->
+        test("align with ${scenario.name}") {
+            tag 'pipeline'
+
             when {
                 params {
                     outdir = "${outputDir}"
                 }
                 workflow {
                     """
-                    input[0] = '${extra_index}'
+                    input[0] = '${scenario.extra_index}'
+                    input[1] = '${scenario.dict_order}'
                     """
                 }
             }
@@ -21,9 +29,11 @@ nextflow_workflow {
                 assert workflow.success
                 assert workflow.out.sam.size() == 1
                 def records = path(workflow.out.sam[0]).readLines().collect { it.split('\t') }
-                assert records.size() == 2
-                assert records.every { it[0] == 'pair' && it[9] == 'ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT' }
-                assert records.collect { Integer.parseInt(it[1]) & 192 }.sort() == [64, 128]
+                // Name, first or second read, sequence and position, as placed by MAKE_ALIGNMENT_INPUTS
+                assert records.collect { [it[0], Integer.parseInt(it[1]) & 192, it[2], Integer.parseInt(it[3])] }.sort() == [
+                    ['pair', 64, 'chr2', 101],
+                    ['pair', 128, 'chr2', 301],
+                ]
             }
         }
     }

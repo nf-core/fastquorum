@@ -32,6 +32,12 @@ process ALIGN_BAM {
         error("ALIGN_BAM: unknown sort order '${sort_order}', use none, template-coordinate or coordinate")
     }
     def output = sort_order == 'none' ? "--output ${prefix}.mapped.bam" : ''
+    // Defaults unless given in ext.sort_args, as fgumi rejects repeated options. fgumi spills to the system temp dir by default
+    def tmp_dir = sort_args =~ /(^|\s)(-T|--tmp-dir)/ ? '' : '-T .'
+    // bwa-mem3 holds the index in the same task: give the sort a quarter of the memory
+    def max_memory = task.memory && !(sort_args =~ /(^|\s)(-m|--max-memory|--memory-per-thread)/)
+        ? "--memory-per-thread false --max-memory ${(task.memory.toMega() * 0.25).toLong()}M"
+        : ''
     def sort_command = sort_order == 'none'
         ? ''
         : """\\
@@ -42,12 +48,16 @@ process ALIGN_BAM {
             --order ${sort_order} \\
             ${sort_order == 'coordinate' ? '--write-index' : ''} \\
             --threads ${task.cpus} \\
+            ${tmp_dir} \\
+            ${max_memory} \\
             ${sort_args}"""
     """
     INDEX=\$(find -L ./ -name '*.amb' ! -name '*.meth.amb' | sed 's/\\.amb\$//')
-    test -n "\$INDEX"
-    test "\$(printf '%s\\n' "\$INDEX" | wc -l)" -eq 1
+    [ -n "\$INDEX" ] || { echo "ERROR: no BWA-MEM3 index (*.amb) in ${index}, check --bwamem3" >&2; exit 1; }
+    [ "\$(printf '%s\\n' "\$INDEX" | wc -l)" -eq 1 ] || { echo "ERROR: more than one index in ${index}, check --bwamem3:" \$INDEX >&2; exit 1; }
+    [ -f "\$INDEX.bwt.2bit.64" ] || { echo "ERROR: \$INDEX is not a BWA-MEM3 index, was it built with 'bwa index'? Check --bwamem3" >&2; exit 1; }
 
+    # fgumi zipper takes the sequences from the dict without comparing them: -H makes bwa-mem3 number them as in the dict
     fgumi \\
         fastq \\
         --input ${unmapped_bam} \\
@@ -57,6 +67,9 @@ process ALIGN_BAM {
             --bam=0 \\
             -p \\
             -t ${task.cpus} \\
+            -K 150000000 \\
+            -Y \\
+            -H ${dict} \\
             ${bwa_args} \\
             "\$INDEX" \\
             - \\
@@ -64,8 +77,15 @@ process ALIGN_BAM {
             zipper \\
             --unmapped ${unmapped_bam} \\
             --reference ${fasta} \\
+            --tags-to-reverse Consensus \\
+            --tags-to-revcomp Consensus \\
             ${output} \\
-            ${zipper_args} ${sort_command}
+            ${zipper_args} ${sort_command} || {
+        # When a tool was killed for its memory use, report that, so that the task is retried with more memory
+        rc=\$? status=("\${PIPESTATUS[@]}")
+        for s in "\${status[@]}"; do [ "\$s" -ne 137 ] || exit 137; done
+        exit "\$rc"
+    }
     """
 
     stub:

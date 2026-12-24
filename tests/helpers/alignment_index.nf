@@ -4,20 +4,28 @@ process MAKE_ALIGNMENT_INPUTS {
     conda "${moduleDir}/../../modules/nf-core/samtools/faidx/environment.yml"
     container 'community.wave.seqera.io/library/htslib_samtools:1.23.1--5b6bb4ede7e612e5'
 
+    input:
+    val dict_order
+
     output:
     path 'reads.bam', emit: bam
     tuple path('reference.fa'), path('reference.fa.fai'), path('reference.dict'), emit: reference
 
     script:
+    // Random sequences with a fixed seed, so that each read has a single origin: chr2:101-200 and chr2:301-400
+    def random = new Random(42)
+    def (chr1, chr2) = [3000, 2000].collect { length -> (1..length).collect { _i -> 'ACGT'[random.nextInt(4)] }.join('') }
+    def read1 = chr2.substring(100, 200)
+    def read2 = chr2.substring(300, 400).reverse().tr('ACGT', 'TGCA')
+    def quality = 'I' * 100
+    def order = dict_order == 'reversed' ? 'chr2 chr1' : 'chr1 chr2'
     """
-    printf '>chr1\\n' > reference.fa
-    printf 'ACGT%.0s' {1..250} >> reference.fa
-    printf '\\n' >> reference.fa
+    printf '>chr1\\n${chr1}\\n>chr2\\n${chr2}\\n' > reference.fa
     samtools faidx reference.fa
-    samtools dict -o reference.dict reference.fa
+    samtools faidx reference.fa ${order} | samtools dict -o reference.dict -
     printf '@HD\\tVN:1.6\\tSO:queryname\\n@RG\\tID:A\\tSM:sample\\tLB:library\\n' > reads.sam
-    printf 'pair\\t77\\t*\\t0\\t0\\t*\\t*\\t0\\t0\\tACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT\\tIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII\\tRG:Z:A\\n' >> reads.sam
-    printf 'pair\\t141\\t*\\t0\\t0\\t*\\t*\\t0\\t0\\tACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT\\tIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII\\tRG:Z:A\\n' >> reads.sam
+    printf 'pair\\t77\\t*\\t0\\t0\\t*\\t*\\t0\\t0\\t${read1}\\t${quality}\\tRG:Z:A\\n' >> reads.sam
+    printf 'pair\\t141\\t*\\t0\\t0\\t*\\t*\\t0\\t0\\t${read2}\\t${quality}\\tRG:Z:A\\n' >> reads.sam
     samtools view --no-PG -b -o reads.bam reads.sam
     """
 }
@@ -63,9 +71,10 @@ process READ_ALIGNMENT_RECORDS {
 workflow ALIGNMENT_INDEX_REGRESSION {
     take:
     extra_index
+    dict_order
 
     main:
-    MAKE_ALIGNMENT_INPUTS()
+    MAKE_ALIGNMENT_INPUTS(dict_order)
     MAKE_ALIGNMENT_INDEX(MAKE_ALIGNMENT_INPUTS.out.reference, extra_index)
     ALIGN_BAM(
         MAKE_ALIGNMENT_INPUTS.out.bam.map { bam -> [[id: 'sample'], bam] },

@@ -104,7 +104,7 @@ Now, you can run the pipeline using:
 nextflow run nf-core/fastquorum \
    -profile <docker/singularity/.../institute> \
    --input samplesheet.csv \
-   --genome GRCh38 \
+   --genome GATK.GRCh38 \
    --outdir <OUTDIR>
 ```
 

@@ -229,6 +229,8 @@ This FASTA can then be specified to the workflow with the `--fasta` parameter.
 The pipeline decompresses a gzipped FASTA first, so an existing `--dict` or `--fasta_fai` must be named after the uncompressed file (e.g. `genome.fa.fai`, not `genome.fa.gz.fai`).
 Use `--save_reference` to keep the uncompressed FASTA with the indices.
 
+The reference can have at most 65,535 sequences, and in High Throughput mode no sequence longer than 536,870,912 bases.
+
 #### Indices
 
 By default, BWA-MEM3 indices are generated dynamically by the workflow.
@@ -249,14 +251,14 @@ The `GATK.GRCh38` index includes the ALT contigs file (`.alt`), so BWA-MEM3 maps
 
 ### iGenomes (not recommended)
 
-If the `--genome` parameter is provided (e.g. `--genome GRCh38`) then the FASTA file will be automatically obtained from AWS-iGenomes unless these have already been downloaded locally in the path specified by `--igenomes_base`.
+If the `--genome` parameter is provided (e.g. `--genome GATK.GRCh38`) then the FASTA file will be automatically obtained from AWS-iGenomes unless these have already been downloaded locally in the path specified by `--igenomes_base`.
 
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run nf-core/fastquorum --input ./samplesheet.csv --outdir ./results --genome GRCh38 -profile docker
+nextflow run nf-core/fastquorum --input ./samplesheet.csv --outdir ./results --genome GATK.GRCh38 -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
@@ -288,7 +290,7 @@ with:
 ```yaml title="params.yaml"
 input: './samplesheet.csv'
 outdir: './results/'
-genome: 'GRCh38'
+genome: 'GATK.GRCh38'
 <...>
 ```
 

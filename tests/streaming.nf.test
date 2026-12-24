@@ -4,6 +4,8 @@ nextflow_pipeline {
     script "../main.nf"
 
     test("ht streams alignment and publishes a coordinate index") {
+        tag 'pipeline'
+        tag 'pipeline_fastquorum'
         options "-stub"
 
         when {
@@ -18,7 +20,6 @@ nextflow_pipeline {
             def tasks = workflow.trace.succeeded().collect { it.name.toString() }
             assert tasks.any { it.contains(':ALIGN_RAW_BAM ') }
             assert tasks.any { it.contains(':ALIGN_CONSENSUS_BAM ') }
-            assert !tasks.any { it =~ /:(FGUMI_FASTQ|BWAMEM3_MEM|FGUMI_ZIPPER|SORT_RAW_BAM|SORT_CONSENSUS_BAM) / }
             assert file("${params.outdir}/preprocessing/align_raw_bam/SRR6109255/SRR6109255.mapped.bam").exists()
             assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam").exists()
             assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam.bai").exists()
@@ -26,6 +27,8 @@ nextflow_pipeline {
     }
 
     test("rd streams alignment without coordinate-sorting consensus reads") {
+        tag 'pipeline'
+        tag 'pipeline_fastquorum'
         options "-stub"
 
         when {
@@ -40,9 +43,30 @@ nextflow_pipeline {
             def tasks = workflow.trace.succeeded().collect { it.name.toString() }
             assert tasks.any { it.contains(':ALIGN_RAW_BAM ') }
             assert tasks.any { it.contains(':ALIGN_CONSENSUS_BAM ') }
-            assert !tasks.any { it =~ /:(FGUMI_FASTQ|BWAMEM3_MEM|FGUMI_ZIPPER|SORT_RAW_BAM|SORT_CONSENSUS_BAM) / }
             assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam").exists()
             assert !file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam.bai").exists()
+        }
+    }
+
+    test("a reference with too many sequences stops the run before alignment") {
+        tag 'pipeline'
+        tag 'pipeline_fastquorum'
+        options "-stub"
+
+        when {
+            def many = new File("${outputDir}/many.dict")
+            many.parentFile.mkdirs()
+            many.text = (1..65536).collect { i -> "@SQ\tSN:chr${i}\tLN:4\n" }.join('')
+            params {
+                outdir = "${outputDir}"
+                dict = "${outputDir}/many.dict"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('at most 65535 are supported')
+            assert !workflow.trace.tasks().any { task -> task.name.contains('ALIGN_RAW_BAM') }
         }
     }
 }

@@ -122,6 +122,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assert workflow.out.fasta.size() == 1
+            assert path(workflow.out.fasta[0][1]).fileName.toString() == 'reference.fa'
             assert !workflow.trace.tasks().any { task -> task.name.toString().contains('GUNZIP') }
         }
     }
