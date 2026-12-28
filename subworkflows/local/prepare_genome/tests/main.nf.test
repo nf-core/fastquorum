@@ -126,4 +126,33 @@ nextflow_workflow {
             assert !workflow.trace.tasks().any { task -> task.name.toString().contains('GUNZIP') }
         }
     }
+
+    // Nextflow downloads a remote FASTA only after making the command, so its size must not be read from the local copy
+    test("index memory depends on the size of a remote FASTA") {
+        options "-stub"
+        config "./index_memory.config"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'genome' ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/references/chr17.fa', checkIfExists: true)
+                ])
+                input[1] = null
+                input[2] = null
+                input[3] = null
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            // 280 MB for each of the 9 started blocks of 10 million bytes
+            assert new File(workflow.out.bwamem3[0][1].toString(), 'memory_2520.amb').exists()
+        }
+    }
 }
