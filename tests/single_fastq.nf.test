@@ -15,9 +15,10 @@ nextflow_pipeline {
             name: "-profile test --input samplesheet.single_fastq.csv --duplex_seq false --mode ht",
             params: [
                 input: 'https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/testdata/samplesheets/samplesheet.single_fastq.csv',
-                duplex_seq: false,
                 mode: 'ht',
             ],
+            // nf-test passes params as typed values: only a command-line option reaches Nextflow as a string
+            options: "--duplex_seq false",
         ],
     ]
 

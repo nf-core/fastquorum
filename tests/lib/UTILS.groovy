@@ -63,9 +63,7 @@ class UTILS {
             tag "pipeline"
             tag "pipeline_fastquorum"
 
-            if (scenario.stub) {
-                options "-stub"
-            }
+            options "${scenario.stub ? '-stub ' : ''}${scenario.options ?: ''}"
 
             // Add automatic failure tag if it's a scenario supposed to fail
             if (scenario.failure) {

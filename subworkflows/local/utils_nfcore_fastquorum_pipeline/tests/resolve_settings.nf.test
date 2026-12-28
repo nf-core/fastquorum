@@ -1,0 +1,50 @@
+nextflow_function {
+
+    name 'Resolve settings'
+    script '../main.nf'
+    function 'resolveSettings'
+
+    def genomes = [ref: [fasta: 'genome.fa', dict: 'genome.dict']]
+
+    [
+        [name: 'unset values use the duplex defaults', given: [duplex_seq: true],
+            expected: [groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1']],
+        [name: 'unset values use the simplex defaults', given: [duplex_seq: false],
+            expected: [groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1', filter_min_reads: '3']],
+        [name: 'empty strings count as unset', given: [duplex_seq: true, groupreadsbyumi_strategy: '', call_min_reads: '', filter_min_reads: ''],
+            expected: [groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1']],
+        [name: 'numeric zeros are kept', given: [duplex_seq: true, call_min_reads: 0, filter_min_reads: 0],
+            expected: [call_min_reads: '0', filter_min_reads: '0']],
+        [name: 'explicit values are kept', given: [duplex_seq: true, groupreadsbyumi_strategy: 'Identity', call_min_reads: '4 2 1', filter_min_reads: 7],
+            expected: [groupreadsbyumi_strategy: 'Identity', call_min_reads: '4 2 1', filter_min_reads: '7']],
+        [name: 'strategy names get their canonical case', given: [duplex_seq: false, groupreadsbyumi_strategy: 'ADJACENCY'],
+            expected: [groupreadsbyumi_strategy: 'Adjacency']],
+        [name: 'unknown strategy names are kept for validation', given: [duplex_seq: false, groupreadsbyumi_strategy: 'Nonsense'],
+            expected: [groupreadsbyumi_strategy: 'Nonsense']],
+        [name: 'extra spaces in thresholds are removed', given: [duplex_seq: true, call_min_reads: ' 2  1 0 ', filter_min_reads: ' '],
+            expected: [call_min_reads: '2 1 0', filter_min_reads: '3 1 1']],
+        [name: 'references come from the genome', given: [genome: 'ref', genomes: genomes],
+            expected: [fasta: 'genome.fa', dict: 'genome.dict', fasta_fai: null, bwa: null]],
+        [name: 'explicit references win over the genome', given: [genome: 'ref', genomes: genomes, fasta: 'mine.fa'],
+            expected: [fasta: 'mine.fa', dict: 'genome.dict']],
+        [name: 'other parameters are passed through', given: [mode: 'ht'], expected: [mode: 'ht']],
+    ].each { scenario ->
+        test(scenario.name) {
+            when {
+                function {
+                    """
+                    input[0] = new groovy.json.JsonSlurper().parseText('${groovy.json.JsonOutput.toJson(scenario.given)}')
+                    """
+                }
+            }
+
+            then {
+                assert function.success
+                scenario.expected.each { key, value ->
+                    assert function.result.containsKey(key)
+                    assert function.result[key] == value
+                }
+            }
+        }
+    }
+}

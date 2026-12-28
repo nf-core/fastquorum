@@ -136,6 +136,7 @@ workflow PIPELINE_INITIALISATION {
 
 workflow PIPELINE_COMPLETION {
     take:
+    settings // map: parameters returned by resolveSettings
     email // string: email address
     email_on_fail // string: email address sent on pipeline failure
     plaintext_email // boolean: Send plain-text email instead of HTML
@@ -144,7 +145,7 @@ workflow PIPELINE_COMPLETION {
     multiqc_report // string: Path to MultiQC report
 
     main:
-    summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+    summary_params = settingsSummary(settings)
     def multiqc_reports = multiqc_report.toList()
 
     //
@@ -176,6 +177,121 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+
+//
+// Names of the parameters that hold a reference, each of which can come from the entry of `--genome`
+//
+def referenceNames() {
+    return ['fasta', 'fasta_fai', 'dict', 'bwa']
+}
+
+//
+// Resolve the parameters whose value depends on others, and return all parameters with those values filled in:
+// 1. The references come from the entry of `--genome` when not given.
+// 2. The grouping strategy and read thresholds default to values that depend on `--duplex_seq`.
+// The thresholds are strings, as they hold one to three values.
+//
+def resolveSettings(input_params) {
+    def genome_files = input_params.genomes?.get(input_params.genome) ?: [:]
+    def references = referenceNames().collectEntries { name -> [name, input_params[name] ?: genome_files[name]] }
+    def defaults = input_params.duplex_seq
+        ? [groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1']
+        : [groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1', filter_min_reads: '3']
+    def consensus = defaults.collectEntries { name, default_value ->
+        // NB: zero is a valid threshold, so convert to a string before testing for truth
+        [name, input_params[name]?.toString()?.tokenize()?.join(' ') ?: default_value]
+    }
+    // fgbio accepts strategy names in any case
+    consensus.groupreadsbyumi_strategy = consensus.groupreadsbyumi_strategy.toLowerCase().capitalize()
+    def error_rate = [filter_max_base_error_rate: input_params.filter_max_base_error_rate?.toString()?.tokenize()?.join(' ')]
+    return input_params + references + consensus + error_rate
+}
+
+//
+// Names of the read thresholds that the run uses: high-throughput mode filters with call_min_reads
+//
+def readThresholdNames(settings) {
+    return settings.mode == 'rd' ? ['call_min_reads', 'filter_min_reads'] : ['call_min_reads']
+}
+
+//
+// Stop the run if a tool would reject the resolved settings, as it would do so only after hours of work. nf-schema checks
+// each parameter as given, but not the references of `--genome` or rules that involve several values.
+//
+def validateSettings(settings) {
+    if (!settings.fasta) {
+        def source = settings.genome ? "params.genomes has none for --genome ${settings.genome}; give --fasta" : 'give --fasta, or a --genome that has one'
+        error("No reference FASTA: ${source}")
+    }
+    referenceNames().each { name ->
+        // NB: file() returns a list for a path with wildcards
+        def files = settings[name] ? [file(settings[name])].flatten() : []
+        if (settings[name] && (!files || !files.every { path -> path.exists() })) {
+            def from_genome = settings.genomes?.get(settings.genome)?.get(name) == settings[name]
+            def source = from_genome ? "params.genomes.${settings.genome}.${name}; fix that entry or give --${name}" : "--${name}"
+            error("Reference does not exist: ${settings[name]} (from ${source})")
+        }
+    }
+
+    def strategy = settings.groupreadsbyumi_strategy
+    def strategies = ['Identity', 'Edit', 'Adjacency', 'Paired']
+    if (!strategies.contains(strategy)) {
+        error("--groupreadsbyumi_strategy '${strategy}' must be one of: ${strategies.join(', ')}")
+    }
+    if ((strategy == 'Paired') != settings.duplex_seq) {
+        error("--groupreadsbyumi_strategy '${strategy}' requires --duplex_seq ${!settings.duplex_seq}: use 'Paired' for duplex-sequencing data only")
+    }
+    if (strategy == 'Identity' && settings.groupreadsbyumi_edits != 0) {
+        error("--groupreadsbyumi_strategy 'Identity' requires --groupreadsbyumi_edits 0")
+    }
+
+    readThresholdNames(settings).each { name ->
+        def values = settings[name].tokenize()
+        if (!values.every { value -> value.isInteger() }) {
+            error("--${name} '${settings[name]}' must be one to three space-separated whole numbers")
+        }
+        def numbers = values.collect { value -> value.toInteger() }
+        if (numbers != numbers.sort(false).reverse()) {
+            error("--${name} '${settings[name]}' must be ordered from high to low")
+        }
+    }
+    if (!settings.duplex_seq && !(settings.call_min_reads ==~ /0*[1-9][0-9]*/)) {
+        error("--call_min_reads '${settings.call_min_reads}' must be a single value of at least 1 when --duplex_seq is false")
+    }
+
+    def error_rates = settings.filter_max_base_error_rate.toString().tokenize()
+    if (!(error_rates.size() in 1..3) || !error_rates.every { rate -> rate.isBigDecimal() && rate.toBigDecimal() >= 0 && rate.toBigDecimal() <= 1 }) {
+        error("--filter_max_base_error_rate '${settings.filter_max_base_error_rate}' must be one to three space-separated numbers from 0 to 1")
+    }
+    // The second and third values are for the two single-strand consensuses, the third for the one with the higher rate
+    if (error_rates.size() == 3 && error_rates[1].toBigDecimal() > error_rates[2].toBigDecimal()) {
+        error("--filter_max_base_error_rate '${settings.filter_max_base_error_rate}' must have a third value at least as high as the second")
+    }
+}
+
+//
+// The settings that resolveSettings filled in and that the run uses, for reporting
+//
+def resolvedSettings(settings) {
+    def names = referenceNames() + ['groupreadsbyumi_strategy'] + readThresholdNames(settings)
+    return names.findAll { name -> settings[name] != null }.collectEntries { name -> [name, settings[name].toString()] }
+}
+
+//
+// Log the resolved settings, as the parameter summary at launch shows only those given by the user
+//
+def logResolvedSettings(settings) {
+    def lines = resolvedSettings(settings).collect { name, value -> "  ${name.padRight(26)}: ${value}" }
+    log.info((['Resolved settings'] + lines).join('\n'))
+}
+
+//
+// Summarise the parameters given by the user, plus the resolved settings
+//
+def settingsSummary(settings) {
+    return paramsSummaryMap(workflow, parameters_schema: 'nextflow_schema.json') + ['Resolved settings': resolvedSettings(settings)]
+}
+
 //
 // Check and validate pipeline parameters
 //
@@ -339,18 +455,6 @@ def validateInputSamplesheet(id, metas, fastqs) {
         def run_meta = shared_meta + [lane: lanes[index], flowcell: flowcells[index]]
         return [run_meta, fq]
     }
-}
-
-//
-// Get attribute from genome config file e.g. fasta
-//
-def getGenomeAttribute(attribute) {
-    if (params.genomes && params.genome && params.genomes.containsKey(params.genome)) {
-        if (params.genomes[params.genome].containsKey(attribute)) {
-            return params.genomes[params.genome][attribute]
-        }
-    }
-    return null
 }
 
 //
