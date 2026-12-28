@@ -274,6 +274,41 @@ def validateSettings(settings) {
 }
 
 //
+// Stop on references that the tools would process silently but incorrectly. This needs the indices, which the run may build
+//
+def checkReference(dict, fasta_fai, mode) {
+    def sequences = dict.readLines().findAll { line -> line.startsWith('@SQ') }.collect { line ->
+        line.tokenize('\t').findAll { field -> field.contains(':') }.collectEntries { field -> field.split(':', 2) as List }
+    }
+
+    // fgumi 0.9.0 keeps 16 bits of the reference index in its template-coordinate sort key, and the last value marks an
+    // unmapped mate. Past 65,535 sequences, reads are misordered and GroupReadsByUmi can split UMI families.
+    // Remove when ALIGN_BAM and FGUMI_MERGE use a release with https://github.com/fulcrumgenomics/fgumi/pull/1220.
+    def max_sequences = 65535
+    if (sequences.size() > max_sequences) {
+        error("${dict.name} has ${sequences.size()} sequences: at most ${max_sequences} are supported. Use a reference with fewer sequences.")
+    }
+
+    // A BAM index cannot hold reads past 2^29 bases: fgumi 0.9.0 leaves them out silently, samtools stops
+    def max_length = 536870912
+    def too_long = sequences.find { sequence -> (sequence.LN ?: 0).toLong() > max_length }
+    if (too_long && mode == 'ht') {
+        error("${dict.name} has a sequence longer than ${max_length} bases (${too_long.SN}), which is not supported: a BAM index cannot hold the reads past that position.")
+    }
+    if (too_long) {
+        log.warn("${dict.name} has a sequence longer than ${max_length} bases (${too_long.SN}). FilterConsensusReads will fail if a consensus read maps past that position, as a BAM index cannot hold it.")
+    }
+
+    // fgbio FilterConsensusReads takes the reference bases by position in the FASTA, and would write wrong NM, MD and UQ tags.
+    // The offsets give the order in the FASTA, whatever the order of the lines. Stub runs make empty indices
+    def fasta_names = fasta_fai.readLines().collect { line -> line.tokenize('\t') }.sort { fields -> fields[2].toLong() }.collect { fields -> fields[0] }
+    def dict_names = sequences.collect { sequence -> sequence.SN }
+    if (fasta_names && dict_names && fasta_names != dict_names) {
+        error("${dict.name} and ${fasta_fai.name} do not have the same sequences in the same order. Give a --dict made from the FASTA, or omit it to make one.")
+    }
+}
+
+//
 // The settings that resolveSettings filled in and that the run uses, for reporting
 //
 def resolvedSettings(settings) {

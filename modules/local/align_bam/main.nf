@@ -32,11 +32,14 @@ process ALIGN_BAM {
         error("ALIGN_BAM: unknown sort order '${sort_order}', use none, template-coordinate or coordinate")
     }
     def output = sort_order == 'none' ? "--output ${prefix}.mapped.bam" : ''
-    // Defaults unless given in ext.sort_args, as fgumi rejects repeated options. fgumi spills to the system temp dir by default
+    // Each default applies unless it is given in the ext arguments, as fgumi rejects repeated options
+    def skip_tc_tags = zipper_args =~ /(^|\s)--skip-(tc|pa)-tags/ ? '' : '--skip-tc-tags true'
+    // fgumi spills to the system temp dir by default
     def tmp_dir = sort_args =~ /(^|\s)(-T|--tmp-dir)/ ? '' : '-T .'
-    // bwa-mem3 holds the index in the same task: give the sort a quarter of the memory
-    def max_memory = task.memory && !(sort_args =~ /(^|\s)(-m|--max-memory|--memory-per-thread)/)
-        ? "--memory-per-thread false --max-memory ${(task.memory.toMega() * 0.25).toLong()}M"
+    // bwa-mem3 holds the index in the same task: give the sort a quarter of the memory, for all threads together
+    def per_thread = sort_args =~ /(^|\s)--memory-per-thread/ ? '' : '--memory-per-thread false'
+    def max_memory = task.memory && per_thread && !(sort_args =~ /(^|\s)(-m|--max-memory)/)
+        ? "--max-memory ${(task.memory.toMega() * 0.25).toLong()}M"
         : ''
     def sort_command = sort_order == 'none'
         ? ''
@@ -49,13 +52,15 @@ process ALIGN_BAM {
             ${sort_order == 'coordinate' ? '--write-index' : ''} \\
             --threads ${task.cpus} \\
             ${tmp_dir} \\
+            ${per_thread} \\
             ${max_memory} \\
             ${sort_args}"""
     """
     INDEX=\$(find -L ./ -name '*.amb' ! -name '*.meth.amb' | sed 's/\\.amb\$//')
-    [ -n "\$INDEX" ] || { echo "ERROR: no BWA-MEM3 index (*.amb) in ${index}, check --bwamem3" >&2; exit 1; }
-    [ "\$(printf '%s\\n' "\$INDEX" | wc -l)" -eq 1 ] || { echo "ERROR: more than one index in ${index}, check --bwamem3:" \$INDEX >&2; exit 1; }
-    [ -f "\$INDEX.bwt.2bit.64" ] || { echo "ERROR: \$INDEX is not a BWA-MEM3 index, was it built with 'bwa index'? Check --bwamem3" >&2; exit 1; }
+    [ -n "\$INDEX" ] || { echo "ERROR: no BWA-MEM3 index (*.amb) in ${index}, check --bwamem3 or the bwamem3 entry of --genome" >&2; exit 1; }
+    [ "\$(printf '%s\\n' "\$INDEX" | wc -l)" -eq 1 ] || { echo "ERROR: more than one index in ${index}, check --bwamem3 or the bwamem3 entry of --genome:" \$INDEX >&2; exit 1; }
+    [ -f "\$INDEX.bwt.2bit.64" ] || { echo "ERROR: \$INDEX.bwt.2bit.64 is missing, was the index built with 'bwa index' or for methylation only? Check --bwamem3 or the bwamem3 entry of --genome" >&2; exit 1; }
+    grep -q '^@SQ' ${dict} || { echo "ERROR: ${dict} has no sequences, check --dict" >&2; exit 1; }
 
     # fgumi zipper takes the sequences from the dict without comparing them: -H makes bwa-mem3 number them as in the dict
     fgumi \\
@@ -79,6 +84,7 @@ process ALIGN_BAM {
             --reference ${fasta} \\
             --tags-to-reverse Consensus \\
             --tags-to-revcomp Consensus \\
+            ${skip_tc_tags} \\
             ${output} \\
             ${zipper_args} ${sort_command} || {
         # When a tool was killed for its memory use, report that, so that the task is retried with more memory

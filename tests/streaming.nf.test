@@ -48,24 +48,26 @@ nextflow_pipeline {
         }
     }
 
-    test("a reference with too many sequences stops the run before alignment") {
+    // The length is checked only in ht mode, so this also tests that the check gets the mode
+    test("a reference with a too long sequence stops an ht run before alignment") {
         tag 'pipeline'
         tag 'pipeline_fastquorum'
         options "-stub"
 
         when {
-            def many = new File("${outputDir}/many.dict")
-            many.parentFile.mkdirs()
-            many.text = (1..65536).collect { i -> "@SQ\tSN:chr${i}\tLN:4\n" }.join('')
+            def long_dict = new File("${outputDir}/long.dict")
+            long_dict.parentFile.mkdirs()
+            long_dict.text = "@SQ\tSN:chr17\tLN:536870913\n"
             params {
                 outdir = "${outputDir}"
-                dict = "${outputDir}/many.dict"
+                mode = 'ht'
+                dict = "${outputDir}/long.dict"
             }
         }
 
         then {
             assert workflow.failed
-            assert (workflow.stdout + workflow.stderr).join('\n').contains('at most 65535 are supported')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('longer than 536870912 bases (chr17)')
             assert !workflow.trace.tasks().any { task -> task.name.contains('ALIGN_RAW_BAM') }
         }
     }

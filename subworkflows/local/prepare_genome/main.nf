@@ -36,7 +36,7 @@ workflow PREPARE_GENOME {
 
     emit:
     fasta = ch_fasta // channel: [ meta, uncompressed fasta ]
-    bwamem3 = BWAMEM3_INDEX.out.index.map { meta, index -> [meta.findAll { key, _value -> key != 'fasta_size' }, index] }.collect() // path: bwamem3/*
+    bwamem3 = BWAMEM3_INDEX.out.index.map { meta, index -> [meta - meta.subMap('fasta_size'), index] }.collect() // path: bwamem3/*
     dict = SAMTOOLS_DICT.out.dict.collect() // path: genome.fasta.dict
     fasta_fai = SAMTOOLS_FAIDX.out.fai.collect() // path: genome.fasta.fai
     versions // channel: [ versions.yml ]

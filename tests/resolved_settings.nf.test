@@ -83,6 +83,21 @@ def scenarios = [
         genome: references + [fasta: "${fixtures}/reference.fa.gz".toString()],
         reported: [fasta: "${fixtures}/reference.fa.gz".toString()],
         received: ['fasta=reference.fa'],
+        prepared: ['GUNZIP_FASTA'],
+    ],
+    [
+        name: 'a warning tells that the bwa index of the genome is not used',
+        genome: references.findAll { key, _value -> key != 'bwamem3' } + [bwa: 'bwa'],
+        reported: [fasta: references.fasta],
+        received: [],
+        prepared: ['BWAMEM3_INDEX'],
+        warns_bwa: true,
+    ],
+    [
+        name: 'no warning for a bwa index next to one for bwa-mem3',
+        genome: references + [bwa: 'bwa'],
+        reported: [bwamem3: references.bwamem3],
+        received: [],
     ],
     [
         name: 'a reference with a wildcard is accepted',
@@ -166,7 +181,9 @@ nextflow_pipeline {
                     def log = new File("${metaDir}/nextflow.log").text.split('Resolved settings')[1]
                     scenario.reported.each { key, value -> assert log.contains("${key.padRight(26)}: ${value}\n") }
                     // The references given were used, not rebuilt
-                    assert workflow.trace.tasks().every { task -> !task.name.contains('PREPARE_GENOME') || task.name.contains('GUNZIP_FASTA') }
+                    def prepared = workflow.trace.tasks().collect { task -> task.name.toString() }.findAll { name -> name.contains('PREPARE_GENOME') }.collect { name -> name.tokenize(' ')[0].tokenize(':')[-1] }
+                    assert prepared == (scenario.prepared ?: [])
+                    assert new File("${metaDir}/nextflow.log").text.contains('has a bwa index, which bwa-mem3 cannot read') == (scenario.warns_bwa ?: false)
 
                     // What the tools received, echoed by tests/resolved_settings.config
                     def received = []

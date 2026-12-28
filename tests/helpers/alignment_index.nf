@@ -19,10 +19,11 @@ process MAKE_ALIGNMENT_INPUTS {
     def read2 = chr2.substring(300, 400).reverse().tr('ACGT', 'TGCA')
     def quality = 'I' * 100
     def order = dict_order == 'reversed' ? 'chr2 chr1' : 'chr1 chr2'
+    def dict_command = dict_order == 'empty' ? 'echo @HD > reference.dict' : "samtools faidx reference.fa ${order} | samtools dict -o reference.dict -"
     """
     printf '>chr1\\n${chr1}\\n>chr2\\n${chr2}\\n' > reference.fa
     samtools faidx reference.fa
-    samtools faidx reference.fa ${order} | samtools dict -o reference.dict -
+    ${dict_command}
     printf '@HD\\tVN:1.6\\tSO:queryname\\n@RG\\tID:A\\tSM:sample\\tLB:library\\n' > reads.sam
     printf 'pair\\t77\\t*\\t0\\t0\\t*\\t*\\t0\\t0\\t${read1}\\t${quality}\\tRG:Z:A\\n' >> reads.sam
     printf 'pair\\t141\\t*\\t0\\t0\\t*\\t*\\t0\\t0\\t${read2}\\t${quality}\\tRG:Z:A\\n' >> reads.sam
@@ -36,7 +37,7 @@ process MAKE_ALIGNMENT_INDEX {
 
     input:
     tuple path(fasta), path(fai), path(dict)
-    val extra_index
+    val index_type
 
     output:
     path 'index', emit: index
@@ -46,9 +47,12 @@ process MAKE_ALIGNMENT_INDEX {
     mkdir index
     cp ${fasta} index/reference.fa
     bwa-mem3 index index/reference.fa
-    if [ '${extra_index}' = 'meth' ]; then
-        cp index/reference.fa.amb index/reference.fa.meth.amb
-    fi
+    case '${index_type}' in
+        meth) cp index/reference.fa.amb index/reference.fa.meth.amb ;;
+        empty) rm index/reference.fa.* ;;
+        two) cp index/reference.fa.amb index/other.fa.amb ;;
+        bwa) rm index/reference.fa.bwt.2bit.64 ;;
+    esac
     """
 }
 
@@ -70,17 +74,18 @@ process READ_ALIGNMENT_RECORDS {
 
 workflow ALIGNMENT_INDEX_REGRESSION {
     take:
-    extra_index
+    index_type
     dict_order
+    sort_order
 
     main:
     MAKE_ALIGNMENT_INPUTS(dict_order)
-    MAKE_ALIGNMENT_INDEX(MAKE_ALIGNMENT_INPUTS.out.reference, extra_index)
+    MAKE_ALIGNMENT_INDEX(MAKE_ALIGNMENT_INPUTS.out.reference, index_type)
     ALIGN_BAM(
         MAKE_ALIGNMENT_INPUTS.out.bam.map { bam -> [[id: 'sample'], bam] },
         MAKE_ALIGNMENT_INPUTS.out.reference.map { fasta, fai, dict -> [[id: 'reference'], fasta, fai, dict] },
         MAKE_ALIGNMENT_INDEX.out.index.map { index -> [[id: 'reference'], index] },
-        'none',
+        sort_order,
     )
     READ_ALIGNMENT_RECORDS(ALIGN_BAM.out.bam)
 

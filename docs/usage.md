@@ -231,7 +231,8 @@ This FASTA can then be specified to the workflow with the `--fasta` parameter.
 The pipeline decompresses a gzipped FASTA first, so an existing `--dict` or `--fasta_fai` must be named after the uncompressed file (e.g. `genome.fa.fai`, not `genome.fa.gz.fai`).
 Use `--save_reference` to keep the uncompressed FASTA with the indices.
 
-The reference can have at most 65,535 sequences, and in High Throughput mode no sequence longer than 536,870,912 bases.
+The reference can have at most 65,535 sequences, and a `--dict` must list them in the order of the FASTA.
+A BAM index cannot hold reads past position 536,870,912: High Throughput mode stops on a longer sequence, and Research and Development mode fails if a consensus read maps past that position.
 
 #### Indices
 
@@ -248,7 +249,7 @@ Once you have the indices from a workflow run you should save them somewhere cen
 - the `--bwamem3` parameter specifies the path to the directory containing the BWA-MEM3 index
 
 BWA-MEM3 also reads indices built with `bwa-mem2 index` 2.1 or later, but not those built with `bwa index`.
-Building the BWA-MEM3 index of a human genome needs about 72 GB of memory, and the indexing task requests about 90 GB (280 MB per 10 MB of FASTA): `--genome GATK.GRCh38` provides one, the other iGenomes references do not.
+Building the BWA-MEM3 index of a human genome needs about 72 GB of memory, and the indexing task requests about 90 GB (280 MB per 10 MB of FASTA, or 90 GB if the server does not report the size, as with FTP): `--genome GATK.GRCh38` provides one, the other iGenomes references do not.
 The `GATK.GRCh38` index includes the ALT contigs file (`.alt`), so BWA-MEM3 maps ALT-aware, as in the GATK best practices: hits to the primary assembly are kept primary, and mapping qualities in ALT and HLA regions differ from those of an index without ALT contigs.
 
 ### iGenomes (not recommended)

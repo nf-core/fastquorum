@@ -4,6 +4,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
+include { checkReference } from '../subworkflows/local/utils_nfcore_fastquorum_pipeline'
 include { settingsSummary } from '../subworkflows/local/utils_nfcore_fastquorum_pipeline'
 include { paramsSummaryMultiqc } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -45,7 +46,7 @@ workflow FASTQUORUM {
     ch_multiqc_files = channel.empty()
     ch_reference = ch_fasta.combine(ch_fasta_fai).combine(ch_dict)
         .map { meta, fasta, _meta2, fai, _meta3, dict ->
-            checkReferenceLimits(dict, settings.mode)
+            checkReference(dict, fai, settings.mode)
             [meta, fasta, fai, dict]
         }
         .collect()
@@ -267,31 +268,4 @@ workflow FASTQUORUM {
 
     emit:
     multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
-}
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    FUNCTIONS
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-// Stop on references that fgumi 0.9.0 would process silently but incorrectly:
-// 1. It keeps 16 bits of the reference index in its template-coordinate sort key, and the last value marks an unmapped
-//    mate. Past 65,535 sequences, reads are misordered and GroupReadsByUmi can split UMI families.
-//    Remove when ALIGN_BAM and FGUMI_MERGE use a release with https://github.com/fulcrumgenomics/fgumi/pull/1220.
-// 2. The BAM index written in high-throughput mode misses the reads past 2^29 bases, the limit of the format.
-def checkReferenceLimits(dict, mode) {
-    def sequences = dict.readLines().findAll { line -> line.startsWith('@SQ') }
-    def max_sequences = 65535
-    if (sequences.size() > max_sequences) {
-        error("${dict.name} has ${sequences.size()} sequences: at most ${max_sequences} are supported. Use a reference with fewer sequences.")
-    }
-    def max_length = 536870912
-    def too_long = sequences.find { line ->
-        def length = line.tokenize('\t').find { field -> field.startsWith('LN:') }
-        length && length.substring(3).toLong() > max_length
-    }
-    if (mode == 'ht' && too_long) {
-        error("${dict.name} has a sequence longer than ${max_length} bases, which a BAM index cannot hold. Use --mode rd instead. The sequence is: ${too_long}")
-    }
 }

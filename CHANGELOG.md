@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - **Breaking:** align with bwa-mem3 instead of bwa; `--bwamem3` replaces `--bwa`, which is now an error. Indices built with `bwa index` cannot be reused, and iGenomes references other than `GATK.GRCh38` build a new BWA-MEM3 index
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Add `GATK.GRCh38` iGenomes reference, with an index for bwa-mem3
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Merge lanes with `fgumi merge` instead of `samtools merge`, which combines the identical read groups of the lanes into one
-- [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Stop on references with more than 65,535 sequences, and in `ht` mode on sequences longer than 2^29 bases, which fgumi 0.9.0 cannot sort or index correctly
+- [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Stop on references that would give wrong results without an error: with more than 65,535 sequences, with a `--dict` in another order than the FASTA, or in `ht` mode with a sequence longer than 2^29 bases
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Rename the `ext` arguments of `ALIGN_BAM`: `samtools_fastq_args` to `fastq_args`, `fgbio_args` to `zipper_args` and `samtools_sort_args` to `sort_args`
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Decompress a gzipped `--fasta` before indexing it, as `samtools faidx` cannot read gzip
 - [PR #174](https://github.com/nf-core/fastquorum/pull/174) - Remove and ignore tests of nf-core modules and subworkflows
