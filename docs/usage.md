@@ -403,6 +403,22 @@ A pipeline might not always support every possible argument or option of a parti
 
 To learn how to provide additional arguments to a particular tool of the pipeline, please see the [customising tool arguments](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#modifying-tool-arguments) section of the nf-core website.
 
+#### Arguments of bwa-mem3
+
+By default, the pipeline runs bwa-mem3 with `--compat=bwa-mem`, which gives the same alignments as bwa 0.7.19.
+Setting `ext.bwa_args` in a custom config replaces this default, so include `--compat=bwa-mem` with your own arguments to keep it:
+
+```groovy
+process {
+    withName: 'ALIGN_RAW_BAM|ALIGN_CONSENSUS_BAM' {
+        ext.bwa_args = '--compat=bwa-mem -M'
+    }
+}
+```
+
+To use the defaults of bwa-mem3 instead, set `ext.bwa_args = ''`.
+bwa-mem3 does not accept some of its own options, such as `--fast`, together with `--compat`.
+
 ### nf-core/configs
 
 In most cases, you will only need to create a custom config as a one-off but if you and others within your organisation are likely to be running nf-core pipelines regularly and need to use the same settings regularly it may be a good idea to request that your custom config file is uploaded to the `nf-core/configs` git repository. Before you do this please can you test that the config file works with your pipeline of choice using the `-c` parameter. You can then create a pull request to the `nf-core/configs` repository with the addition of your config file, associated documentation file (see examples in [`nf-core/configs/docs`](https://github.com/nf-core/configs/tree/master/docs)), and amending [`nfcore_custom.config`](https://github.com/nf-core/configs/blob/master/nfcore_custom.config) to include your custom profile.

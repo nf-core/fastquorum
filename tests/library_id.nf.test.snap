@@ -148,14 +148,14 @@
             ],
             [
                 "LIB_A1.cons.unmapped.bam:md5,3d5107314a7ce121e8f770c4ed49324b",
-                "LIB_A1.cons.filtered.bam:md5,eda3daa76f4146067cdbe367bdc9267b",
-                "LIB_A1.mapped.bam:md5,838cac39b5d9932906efff1647411f73",
-                "LIB_A1.grouped.bam:md5,69267fa94869d312d3597188030d8b53",
-                "LIB_A1.1.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
-                "LIB_A1.2.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
+                "LIB_A1.cons.filtered.bam:md5,5c6049c790ea9cbb44d68e38fbac4f75",
+                "LIB_A1.mapped.bam:md5,79f9852a9bd73aa4e9c1c4c6e4e6a734",
+                "LIB_A1.grouped.bam:md5,9b51bc7bc23969d000bf4bc8db771c56",
+                "LIB_A1.1.mapped.bam:md5,fd9914a575b5cc1c59cc30b2836904a5",
+                "LIB_A1.2.mapped.bam:md5,bed97c50aad759359dc6b805fdab980e",
                 "LIB_A1.1.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
                 "LIB_A1.2.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf",
-                "LIB_A1.bam:md5,ec9ad47075b48e5183277e667c0e1c1"
+                "LIB_A1.bam:md5,1b1057fe501e4abec40bb1bcd8ed5606"
             ],
             "No warnings"
         ],
@@ -335,14 +335,14 @@
             [
                 "LIB_A1.cons.unmapped.bam:md5,dc8536902f35f27c05dad87a59f7239e",
                 "LIB_A2.cons.unmapped.bam:md5,30cc510e49f581a24452ca7eea0261a1",
-                "LIB_A1.cons.filtered.bam:md5,cd7e8f3d96574ad66d10cee82038c150",
-                "LIB_A2.cons.filtered.bam:md5,8587fa16b6102cd258dd31b5a1531252",
-                "LIB_A1.mapped.bam:md5,aff226c9c99bee37f421311c5a5c4b34",
-                "LIB_A2.mapped.bam:md5,123dde52d3cd76c5f53ff453fb6f86df",
-                "LIB_A1.grouped.bam:md5,5421ad49f4c1262a9633da968f88a430",
-                "LIB_A2.grouped.bam:md5,8c8bc7f6022aa0d12d1b51334663eef1",
-                "LIB_A1.mapped.bam:md5,bcd348a6a942f3339719b9c9b3a048f5",
-                "LIB_A2.mapped.bam:md5,dcf65a14eda31491faedfaeec02eb3d3",
+                "LIB_A1.cons.filtered.bam:md5,e603ee804cd038ef540e94266bd79553",
+                "LIB_A2.cons.filtered.bam:md5,7b5777a0782789ae08d5fb6b0c4bf205",
+                "LIB_A1.mapped.bam:md5,f6f31050d81b3c418350399a932a2475",
+                "LIB_A2.mapped.bam:md5,b8220e59dd3296988553f29d0f504acb",
+                "LIB_A1.grouped.bam:md5,1d305dc36b8b89e6de375ee9f166c619",
+                "LIB_A2.grouped.bam:md5,7c90c5d270562ff984deb2515061542",
+                "LIB_A1.mapped.bam:md5,fd9914a575b5cc1c59cc30b2836904a5",
+                "LIB_A2.mapped.bam:md5,bed97c50aad759359dc6b805fdab980e",
                 "LIB_A1.unmapped.bam:md5,74f043435e53051add73dd72080e1e4a",
                 "LIB_A2.unmapped.bam:md5,a89d090f958959a61b433cf17a2634cf"
             ],

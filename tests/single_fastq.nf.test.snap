@@ -108,9 +108,9 @@
             ],
             [
                 "SRR6109255_one_fastq.cons.filtered.bam:md5,5477f9885101afc4bacc9938088c56e7",
-                "SRR6109255_one_fastq.mapped.bam:md5,7ca2f8f98d697284bd3d03216028ce4",
-                "SRR6109255_one_fastq.grouped.bam:md5,ff2636b7dedea447d2bac5eadad0ad1a",
-                "SRR6109255_one_fastq.mapped.bam:md5,a6d36ca89efaea6dcebc47c6417b2467",
+                "SRR6109255_one_fastq.mapped.bam:md5,fc4ac02f78d86a1b6717b48d2801f486",
+                "SRR6109255_one_fastq.grouped.bam:md5,f4f02634ba32f74c3562542598a4b57a",
+                "SRR6109255_one_fastq.mapped.bam:md5,f8d26885656412b4c9266ae45eed95f",
                 "SRR6109255_one_fastq.unmapped.bam:md5,fd4af97074b19a3d0e3654d3d7b16b58"
             ],
             "No warnings"
@@ -238,10 +238,10 @@
             ],
             [
                 "SRR6109255_one_fastq.cons.unmapped.bam:md5,ef13215fc2b60f82837c38a5b1694cad",
-                "SRR6109255_one_fastq.cons.filtered.bam:md5,88c2dacdca41479206b0e53fa6f6f428",
-                "SRR6109255_one_fastq.mapped.bam:md5,16a97bef2c52c11ed721785db4b39c6e",
-                "SRR6109255_one_fastq.grouped.bam:md5,ff2636b7dedea447d2bac5eadad0ad1a",
-                "SRR6109255_one_fastq.mapped.bam:md5,a6d36ca89efaea6dcebc47c6417b2467",
+                "SRR6109255_one_fastq.cons.filtered.bam:md5,d67083c8054aaadd665fceb320ca8ab9",
+                "SRR6109255_one_fastq.mapped.bam:md5,b46ff9f083f8147a4556045d4df01b9",
+                "SRR6109255_one_fastq.grouped.bam:md5,f4f02634ba32f74c3562542598a4b57a",
+                "SRR6109255_one_fastq.mapped.bam:md5,f8d26885656412b4c9266ae45eed95f",
                 "SRR6109255_one_fastq.unmapped.bam:md5,fd4af97074b19a3d0e3654d3d7b16b58"
             ],
             "No warnings"

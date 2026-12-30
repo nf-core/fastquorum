@@ -163,18 +163,18 @@
             ],
             [
                 "SRR6109255.cons.unmapped.bam:md5,8be60c90b54c038f0d5e145c7bc140af",
-                "SRR6109255.cons.filtered.bam:md5,4aa2c7fcdb2625862fcb58aba9f7311",
-                "SRR6109255.mapped.bam:md5,b09a1bbaf03f37d1a295eda2d809f076",
-                "SRR6109255.grouped.bam:md5,d4c8784d412097712c7f741af11d99d",
-                "SRR6109255.1.mapped.bam:md5,2fce0a46f440d795cc912918cc8b5890",
-                "SRR6109255.2.mapped.bam:md5,8949c689a56552e9466f63fcd298d92b",
+                "SRR6109255.cons.filtered.bam:md5,d4e6cef7a7f5b5d2b4130355d498edff",
+                "SRR6109255.mapped.bam:md5,9b25fd3729957b082aac2f33c15d416a",
+                "SRR6109255.grouped.bam:md5,54f4b214a8cd3c124cfb3fdbd9555cb1",
+                "SRR6109255.1.mapped.bam:md5,7624062e815ec8fbe17323ee7fca808c",
+                "SRR6109255.2.mapped.bam:md5,b825cde692eb556c06fc465f5599ec2c",
                 "SRR6109255.1.corrected.bam:md5,481008b33cd6585a154f5a553c466633",
                 "SRR6109255.1.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "SRR6109255.2.corrected.bam:md5,fbf8148ed588dcee74fd380498295f13",
                 "SRR6109255.2.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "SRR6109255.1.unmapped.bam:md5,a1fe6713d25e55d67b9b6135f7fc51a8",
                 "SRR6109255.2.unmapped.bam:md5,4c865676d6bf5d09926f1699cdf0763",
-                "SRR6109255.bam:md5,8e87708a132882704a3a9263bcb2affd"
+                "SRR6109255.bam:md5,4eb6105b7a0c2999abc42e5ec3a06e8d"
             ],
             "No warnings"
         ],
@@ -348,18 +348,18 @@
             ],
             [
                 "SRR6109255.cons.unmapped.bam:md5,8be60c90b54c038f0d5e145c7bc140af",
-                "SRR6109255.cons.filtered.bam:md5,4aa2c7fcdb2625862fcb58aba9f7311",
-                "SRR6109255.mapped.bam:md5,b09a1bbaf03f37d1a295eda2d809f076",
-                "SRR6109255.grouped.bam:md5,d4c8784d412097712c7f741af11d99d",
-                "SRR6109255.HXXYYBBXX.L001.mapped.bam:md5,2fce0a46f440d795cc912918cc8b5890",
-                "SRR6109255.HXXYYBBXX.L002.mapped.bam:md5,8949c689a56552e9466f63fcd298d92b",
+                "SRR6109255.cons.filtered.bam:md5,d4e6cef7a7f5b5d2b4130355d498edff",
+                "SRR6109255.mapped.bam:md5,9b25fd3729957b082aac2f33c15d416a",
+                "SRR6109255.grouped.bam:md5,54f4b214a8cd3c124cfb3fdbd9555cb1",
+                "SRR6109255.HXXYYBBXX.L001.mapped.bam:md5,7624062e815ec8fbe17323ee7fca808c",
+                "SRR6109255.HXXYYBBXX.L002.mapped.bam:md5,b825cde692eb556c06fc465f5599ec2c",
                 "SRR6109255.HXXYYBBXX.L001.corrected.bam:md5,481008b33cd6585a154f5a553c466633",
                 "SRR6109255.HXXYYBBXX.L001.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "SRR6109255.HXXYYBBXX.L002.corrected.bam:md5,fbf8148ed588dcee74fd380498295f13",
                 "SRR6109255.HXXYYBBXX.L002.rejected.bam:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "SRR6109255.HXXYYBBXX.L001.unmapped.bam:md5,a1fe6713d25e55d67b9b6135f7fc51a8",
                 "SRR6109255.HXXYYBBXX.L002.unmapped.bam:md5,4c865676d6bf5d09926f1699cdf0763",
-                "SRR6109255.bam:md5,8e87708a132882704a3a9263bcb2affd"
+                "SRR6109255.bam:md5,4eb6105b7a0c2999abc42e5ec3a06e8d"
             ],
             "No warnings"
         ],
