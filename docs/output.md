@@ -6,6 +6,15 @@ This document describes the output produced by the pipeline. Most of the plots a
 
 The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory.
 
+## Which BAM should I use?
+
+The final BAM, with consensus reads that are both aligned and filtered, depends on `--mode`:
+
+- `rd` (default): `consensus_filtering/filtered/<meta.id>/*.cons.filtered.bam`
+- `ht`: `filtering/align_consensus_bam/<meta.id>/*.mapped.bam`
+
+Both modes write both files, but the other one is an intermediate file: in `rd` mode, `*.mapped.bam` is not filtered yet, and in `ht` mode, `*.cons.filtered.bam` is not aligned yet.
+
 ## Pipeline overview
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:

@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Merge lanes with `fgumi merge` instead of `samtools merge`, which combines the identical read groups of the lanes into one
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Stop on references that would give wrong results without an error: with more than 65,535 sequences, with a `--dict` in another order than the FASTA, or in `ht` mode with a sequence longer than 2^29 bases
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Rename the `ext` arguments of `ALIGN_BAM`: `samtools_fastq_args` to `fastq_args`, `fgbio_args` to `zipper_args` and `samtools_sort_args` to `sort_args`
+- [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Custom configs for `BWA_INDEX` must now select `BWAMEM3_INDEX`, and `ext.args` of `MERGE_BAM` now go to `fgumi merge` instead of `samtools merge`. Nextflow only warns about a process name that no longer exists
+- [PR #173](https://github.com/nf-core/fastquorum/pull/173) - BAM files differ in some details from those of earlier versions: aligned reads have an extra `HN` tag, supplementary reads can have another template length (`TLEN`), consensus reads have other names as molecules (`MI`) are numbered differently, and tags are in another order
+- [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Describe in the output docs which BAM is the final one in each mode
 - [PR #173](https://github.com/nf-core/fastquorum/pull/173) - Decompress a gzipped `--fasta` before indexing it, as `samtools faidx` cannot read gzip
 - [PR #174](https://github.com/nf-core/fastquorum/pull/174) - Remove and ignore tests of nf-core modules and subworkflows
 - [PR #175](https://github.com/nf-core/fastquorum/pull/175) - Migrate params to static types, fixing command-line values such as `--duplex_seq false`
