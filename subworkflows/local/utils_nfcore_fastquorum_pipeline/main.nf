@@ -215,6 +215,14 @@ def readThresholdNames(settings) {
 }
 
 //
+// Where a reference was given, for error messages
+//
+def referenceSource(settings, name) {
+    def from_genome = settings.genomes?.get(settings.genome)?.get(name) == settings[name]
+    return from_genome ? "params.genomes.${settings.genome}.${name}; fix that entry or give --${name}" : "--${name}"
+}
+
+//
 // Stop the run if a tool would reject the resolved settings, as it would do so only after hours of work. nf-schema checks
 // each parameter as given, but not the references of `--genome` or rules that involve several values.
 //
@@ -227,10 +235,16 @@ def validateSettings(settings) {
         // NB: file() returns a list for a path with wildcards
         def files = settings[name] ? [file(settings[name])].flatten() : []
         if (settings[name] && (!files || !files.every { path -> path.exists() })) {
-            def from_genome = settings.genomes?.get(settings.genome)?.get(name) == settings[name]
-            def source = from_genome ? "params.genomes.${settings.genome}.${name}; fix that entry or give --${name}" : "--${name}"
-            error("Reference does not exist: ${settings[name]} (from ${source})")
+            error("Reference does not exist: ${settings[name]} (from ${referenceSource(settings, name)})")
         }
+    }
+
+    // ALIGN_BAM also checks this, but only after the first tasks. Like ALIGN_BAM, accept an index in a subdirectory
+    def suffix = '.bwt.2bit.64'
+    if (settings.bwamem3 && ![file(settings.bwamem3)].flatten().any { path ->
+        path.isDirectory() && files("${path.toUriString().replaceAll('/+$', '')}/**${suffix}")
+    }) {
+        error("No BWA-MEM3 index (*${suffix}) in ${settings.bwamem3} (from ${referenceSource(settings, 'bwamem3')}). An index built with `bwa index` does not work, use `bwa-mem3 index`. If no index is given, the pipeline builds one.")
     }
 
     if (!settings.bwamem3 && settings.genomes?.get(settings.genome)?.get('bwa')) {
@@ -309,10 +323,11 @@ def checkReference(dict, fasta_fai, mode) {
 }
 
 //
-// The settings that resolveSettings filled in and that the run uses, for reporting
+// The settings that resolveSettings filled in and that the run uses, for reporting, with the two that the defaults and the
+// steps depend on: the parameter summary leaves those out when they have their default value
 //
 def resolvedSettings(settings) {
-    def names = referenceNames() + ['groupreadsbyumi_strategy'] + readThresholdNames(settings)
+    def names = ['mode', 'duplex_seq'] + referenceNames() + ['groupreadsbyumi_strategy'] + readThresholdNames(settings)
     return names.findAll { name -> settings[name] != null }.collectEntries { name -> [name, settings[name].toString()] }
 }
 

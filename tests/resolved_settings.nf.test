@@ -11,6 +11,13 @@ new File(fixtures, 'reference.fa.fai').text = 'chr1\t4\t6\t4\t5\n'
 new File(fixtures, 'reference.dict').text = '@SQ\tSN:chr1\tLN:4\n'
 new File(fixtures, 'bwamem3').mkdirs()
 new File(fixtures, 'bwamem3/reference.fa.amb').text = ''
+new File(fixtures, 'bwamem3/reference.fa.bwt.2bit.64').text = ''
+new File(fixtures, 'nested/index').mkdirs()
+new File(fixtures, 'nested/index/reference.fa.amb').text = ''
+new File(fixtures, 'nested/index/reference.fa.bwt.2bit.64').text = ''
+new File(fixtures, 'bwa').mkdirs()
+new File(fixtures, 'bwa/reference.fa.amb').text = ''
+new File(fixtures, 'bwa/reference.fa.bwt').text = ''
 
 def references = [
     fasta: "${fixtures}/reference.fa".toString(),
@@ -23,7 +30,7 @@ def scenarios = [
     [
         name: 'references of --genome and duplex defaults',
         genome: references,
-        reported: references + [groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1'],
+        reported: references + [mode: 'rd', duplex_seq: 'true', groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1'],
         received: ['strategy=Paired', 'call_min_reads=1 1 0', 'filter_min_reads=3 1 1'],
     ],
     [
@@ -52,7 +59,7 @@ def scenarios = [
         name: 'simplex defaults in ht mode',
         genome: references,
         params: [duplex_seq: false, mode: 'ht'],
-        reported: [groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1'],
+        reported: [mode: 'ht', duplex_seq: 'false', groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1'],
         not_reported: ['filter_min_reads'],
         received: ['strategy=Adjacency', 'call_min_reads=1'],
     ],
@@ -106,6 +113,12 @@ def scenarios = [
         received: ['strategy=Paired'],
     ],
     [
+        name: 'a bwa-mem3 index in a subdirectory is accepted',
+        genome: references + [bwamem3: "${fixtures}/nested/".toString()],
+        reported: [bwamem3: "${fixtures}/nested/".toString()],
+        received: [],
+    ],
+    [
         name: 'the Identity strategy runs without edits',
         genome: references,
         params: [duplex_seq: false, groupreadsbyumi_strategy: 'Identity', groupreadsbyumi_edits: 0],
@@ -134,6 +147,9 @@ def scenarios = [
     [name: 'the Paired strategy for simplex data', params: [duplex_seq: false, groupreadsbyumi_strategy: 'paired'], error: "--groupreadsbyumi_strategy 'Paired' requires --duplex_seq true"],
     [name: 'another strategy for duplex data', params: [groupreadsbyumi_strategy: 'Adjacency'], error: "--groupreadsbyumi_strategy 'Adjacency' requires --duplex_seq false"],
     [name: 'the Identity strategy with edits', params: [duplex_seq: false, groupreadsbyumi_strategy: 'Identity'], error: '--groupreadsbyumi_edits 0'],
+    [name: 'a bwa index in --bwamem3', params: [bwamem3: "${fixtures}/bwa".toString()], error: "No BWA-MEM3 index (*.bwt.2bit.64) in ${fixtures}/bwa (from --bwamem3)".toString()],
+    [name: 'a bwa index in the bwamem3 entry of --genome', genome: references + [bwamem3: "${fixtures}/bwa/".toString()], error: "No BWA-MEM3 index (*.bwt.2bit.64) in ${fixtures}/bwa/ (from params.genomes.local.bwamem3".toString()],
+    [name: 'a bwa-mem3 index given as files', params: [bwamem3: "${fixtures}/bwamem3/reference.fa.*".toString()], error: "No BWA-MEM3 index (*.bwt.2bit.64) in ${fixtures}/bwamem3/reference.fa.* (from --bwamem3)".toString()],
     [name: 'the removed --bwa and points to --bwamem3', params: [bwa: "${fixtures}/bwamem3".toString(), validate_params: false], error: 'Use `--bwamem3`'],
 ].collect { scenario -> [genome: references] + scenario + [name: "stops on ${scenario.name}".toString()] } + references.keySet().collect { key ->
     def missing = "${fixtures}/missing_${key}".toString()
