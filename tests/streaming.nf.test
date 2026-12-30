@@ -1,0 +1,74 @@
+nextflow_pipeline {
+
+    name "Streamed alignment execution modes"
+    script "../main.nf"
+
+    test("ht streams alignment and publishes a coordinate index") {
+        tag 'pipeline'
+        tag 'pipeline_fastquorum'
+        options "-stub"
+
+        when {
+            params {
+                outdir = "${outputDir}"
+                mode = 'ht'
+            }
+        }
+
+        then {
+            assert workflow.success
+            def tasks = workflow.trace.succeeded().collect { it.name.toString() }
+            assert tasks.any { it.contains(':ALIGN_RAW_BAM ') }
+            assert tasks.any { it.contains(':ALIGN_CONSENSUS_BAM ') }
+            assert file("${params.outdir}/preprocessing/align_raw_bam/SRR6109255/SRR6109255.mapped.bam").exists()
+            assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam").exists()
+            assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam.bai").exists()
+        }
+    }
+
+    test("rd streams alignment without coordinate-sorting consensus reads") {
+        tag 'pipeline'
+        tag 'pipeline_fastquorum'
+        options "-stub"
+
+        when {
+            params {
+                outdir = "${outputDir}"
+                mode = 'rd'
+            }
+        }
+
+        then {
+            assert workflow.success
+            def tasks = workflow.trace.succeeded().collect { it.name.toString() }
+            assert tasks.any { it.contains(':ALIGN_RAW_BAM ') }
+            assert tasks.any { it.contains(':ALIGN_CONSENSUS_BAM ') }
+            assert file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam").exists()
+            assert !file("${params.outdir}/filtering/align_consensus_bam/SRR6109255/SRR6109255.mapped.bam.bai").exists()
+        }
+    }
+
+    // The length is checked only in ht mode, so this also tests that the check gets the mode
+    test("a reference with a too long sequence stops an ht run before alignment") {
+        tag 'pipeline'
+        tag 'pipeline_fastquorum'
+        options "-stub"
+
+        when {
+            def long_dict = new File("${outputDir}/long.dict")
+            long_dict.parentFile.mkdirs()
+            long_dict.text = "@SQ\tSN:chr17\tLN:536870913\n"
+            params {
+                outdir = "${outputDir}"
+                mode = 'ht'
+                dict = "${outputDir}/long.dict"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('longer than 536870912 bases (chr17)')
+            assert !workflow.trace.tasks().any { task -> task.name.contains('ALIGN_RAW_BAM') }
+        }
+    }
+}

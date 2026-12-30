@@ -182,7 +182,7 @@ workflow PIPELINE_COMPLETION {
 // Names of the parameters that hold a reference, each of which can come from the entry of `--genome`
 //
 def referenceNames() {
-    return ['fasta', 'fasta_fai', 'dict', 'bwa']
+    return ['fasta', 'fasta_fai', 'dict', 'bwamem3']
 }
 
 //
@@ -215,6 +215,14 @@ def readThresholdNames(settings) {
 }
 
 //
+// Where a reference was given, for error messages
+//
+def referenceSource(settings, name) {
+    def from_genome = settings.genomes?.get(settings.genome)?.get(name) == settings[name]
+    return from_genome ? "params.genomes.${settings.genome}.${name}; fix that entry or give --${name}" : "--${name}"
+}
+
+//
 // Stop the run if a tool would reject the resolved settings, as it would do so only after hours of work. nf-schema checks
 // each parameter as given, but not the references of `--genome` or rules that involve several values.
 //
@@ -227,10 +235,20 @@ def validateSettings(settings) {
         // NB: file() returns a list for a path with wildcards
         def files = settings[name] ? [file(settings[name])].flatten() : []
         if (settings[name] && (!files || !files.every { path -> path.exists() })) {
-            def from_genome = settings.genomes?.get(settings.genome)?.get(name) == settings[name]
-            def source = from_genome ? "params.genomes.${settings.genome}.${name}; fix that entry or give --${name}" : "--${name}"
-            error("Reference does not exist: ${settings[name]} (from ${source})")
+            error("Reference does not exist: ${settings[name]} (from ${referenceSource(settings, name)})")
         }
+    }
+
+    // ALIGN_BAM also checks this, but only after the first tasks. Like ALIGN_BAM, accept an index in a subdirectory
+    def suffix = '.bwt.2bit.64'
+    if (settings.bwamem3 && ![file(settings.bwamem3)].flatten().any { path ->
+        path.isDirectory() && files("${path.toUriString().replaceAll('/+$', '')}/**${suffix}")
+    }) {
+        error("No BWA-MEM3 index (*${suffix}) in ${settings.bwamem3} (from ${referenceSource(settings, 'bwamem3')}). An index built with `bwa index` does not work, use `bwa-mem3 index`. If no index is given, the pipeline builds one.")
+    }
+
+    if (!settings.bwamem3 && settings.genomes?.get(settings.genome)?.get('bwa')) {
+        log.warn("--genome ${settings.genome} has a bwa index, which bwa-mem3 cannot read, so a BWA-MEM3 index will be built. Give --bwamem3 to use an existing one.")
     }
 
     def strategy = settings.groupreadsbyumi_strategy
@@ -270,10 +288,46 @@ def validateSettings(settings) {
 }
 
 //
-// The settings that resolveSettings filled in and that the run uses, for reporting
+// Stop on references that the tools would process silently but incorrectly. This needs the indices, which the run may build
+//
+def checkReference(dict, fasta_fai, mode) {
+    def sequences = dict.readLines().findAll { line -> line.startsWith('@SQ') }.collect { line ->
+        line.tokenize('\t').findAll { field -> field.contains(':') }.collectEntries { field -> field.split(':', 2) as List }
+    }
+
+    // fgumi 0.9.0 keeps 16 bits of the reference index in its template-coordinate sort key, and the last value marks an
+    // unmapped mate. Past 65,535 sequences, reads are misordered and GroupReadsByUmi can split UMI families.
+    // Remove when ALIGN_BAM and FGUMI_MERGE use a release with https://github.com/fulcrumgenomics/fgumi/pull/1220.
+    def max_sequences = 65535
+    if (sequences.size() > max_sequences) {
+        error("${dict.name} has ${sequences.size()} sequences: at most ${max_sequences} are supported. Use a reference with fewer sequences.")
+    }
+
+    // A BAM index cannot hold reads past 2^29 bases: fgumi 0.9.0 leaves them out silently, samtools stops
+    def max_length = 536870912
+    def too_long = sequences.find { sequence -> (sequence.LN ?: 0).toLong() > max_length }
+    if (too_long && mode == 'ht') {
+        error("${dict.name} has a sequence longer than ${max_length} bases (${too_long.SN}), which is not supported: a BAM index cannot hold the reads past that position.")
+    }
+    if (too_long) {
+        log.warn("${dict.name} has a sequence longer than ${max_length} bases (${too_long.SN}). FilterConsensusReads will fail if a consensus read maps past that position, as a BAM index cannot hold it.")
+    }
+
+    // fgbio FilterConsensusReads takes the reference bases by position in the FASTA, and would write wrong NM, MD and UQ tags.
+    // The offsets give the order in the FASTA, whatever the order of the lines. Stub runs make empty indices
+    def fasta_names = fasta_fai.readLines().collect { line -> line.tokenize('\t') }.sort { fields -> fields[2].toLong() }.collect { fields -> fields[0] }
+    def dict_names = sequences.collect { sequence -> sequence.SN }
+    if (fasta_names && dict_names && fasta_names != dict_names) {
+        error("${dict.name} and ${fasta_fai.name} do not have the same sequences in the same order. Give a --dict made from the FASTA, or omit it to make one.")
+    }
+}
+
+//
+// The settings that resolveSettings filled in and that the run uses, for reporting, with the two that the defaults and the
+// steps depend on: the parameter summary leaves those out when they have their default value
 //
 def resolvedSettings(settings) {
-    def names = referenceNames() + ['groupreadsbyumi_strategy'] + readThresholdNames(settings)
+    def names = ['mode', 'duplex_seq'] + referenceNames() + ['groupreadsbyumi_strategy'] + readThresholdNames(settings)
     return names.findAll { name -> settings[name] != null }.collectEntries { name -> [name, settings[name].toString()] }
 }
 
@@ -297,6 +351,10 @@ def settingsSummary(settings) {
 //
 def validateInputParameters() {
     genomeExistsError()
+    // `--bwa` (a bwa index) was replaced by `--bwamem3`: fail rather than silently building a new index
+    if (params.bwa != null) {
+        error("The `--bwa` parameter was removed: the pipeline now aligns with bwa-mem3. Use `--bwamem3` with the directory of a BWA-MEM3 index (or a `bwa-mem2 index` 2.1+ index), or omit it to build one.")
+    }
 }
 
 // Validates channels from input samplesheet _before_ grouping by the sample identifier
@@ -474,10 +532,11 @@ def toolCitationText() {
     // Uncomment function in methodsDescriptionText to render in MultiQC report
     def citation_text = [
         "Tools used in the workflow included:",
-        "BWA (Li 2013)",
+        "BWA-MEM3 (https://github.com/fg-labs/bwa-mem3), based on BWA-MEM (Li 2013),",
         "FastQC (Andrews 2010),",
-        "FGBio (doi: 10.5281/zenodo.10456900)",
-        "MultiQC (Ewels et al. 2016)",
+        "FGBio (doi: 10.5281/zenodo.10456900),",
+        "fgumi (https://github.com/fulcrumgenomics/fgumi),",
+        "MultiQC (Ewels et al. 2016),",
         "SAMtools (Li 2009)",
         ".",
     ].join(' ').trim()
@@ -489,9 +548,11 @@ def toolBibliographyText() {
     // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "<li>Author (2023) Pub name, Journal, DOI</li>" : "",
     // Uncomment function in methodsDescriptionText to render in MultiQC report
     def reference_text = [
-        "<li>Li H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv. 2013 May 26. doi: 10.48550/arXiv.1303.3997<li>",
+        "<li>Li H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv. 2013 May 26. doi: 10.48550/arXiv.1303.3997</li>",
+        "<li>BWA-MEM3, URL: https://github.com/fg-labs/bwa-mem3</li>",
         "<li>Andrews S, (2010) FastQC, URL: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/</li>",
         "<li>Homer N, Fennell T, et al. (2024). fulcrumgenomics/fgbio: Release 2.2.1 (2.2.1). Zenodo. https://doi.org/10.5281/zenodo.10456901</li>",
+        "<li>fgumi, URL: https://github.com/fulcrumgenomics/fgumi</li>",
         "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics , 32(19), 3047–3048. doi: /10.1093/bioinformatics/btw354</li>",
         "<li>Li H, Handsaker B, Wysoker A, Fennell T, Ruan J, Homer N, Marth G, Abecasis G, Durbin R; 1000 Genome Project Data Processing Subgroup. The Sequence Alignment/Map format and SAMtools. Bioinformatics. 2009 Aug 15;25(16):2078-9. doi: 10.1093/bioinformatics/btp352. Epub 2009 Jun 8. PubMed PMID: 19505943; PubMed Central PMCID: PMC2723002.</li>",
     ].join(' ').trim()

@@ -55,7 +55,8 @@ params {
     fasta: String?
     fasta_fai: String?
     dict: String?
-    bwa: String?
+    bwamem3: String?
+    bwa: String? // removed, see validateInputParameters
     igenomes_ignore: Boolean
     igenomes_base: String
     save_reference: Boolean
@@ -152,13 +153,13 @@ workflow NFCORE_FASTQUORUM {
     def fasta = settings.fasta
     def fasta_fai = settings.fasta_fai
     def dict = settings.dict
-    def bwa = settings.bwa
+    def bwamem3 = settings.bwamem3
 
     // Initialize fasta file with meta map:
     def ch_fasta = channel.fromPath(fasta).map { it -> [[id: it.baseName], it] }.collect()
 
     // WORKFLOW: build indexes if needed
-    PREPARE_GENOME(ch_fasta, bwa, dict, fasta_fai)
+    PREPARE_GENOME(ch_fasta, bwamem3, dict, fasta_fai)
 
     // Gather built indices or get them from the params
     // Built from the fasta file:
@@ -168,18 +169,18 @@ workflow NFCORE_FASTQUORUM {
     def ch_fasta_fai = fasta_fai
         ? channel.fromPath(fasta_fai).map { it -> [[id: 'fai'], it] }.collect()
         : PREPARE_GENOME.out.fasta_fai
-    def ch_bwa = bwa
-        ? channel.fromPath(bwa).map { it -> [[id: 'bwa'], it] }.collect()
-        : PREPARE_GENOME.out.bwa
+    def ch_bwamem3 = bwamem3
+        ? channel.fromPath(bwamem3).map { it -> [[id: 'bwamem3'], it] }.collect()
+        : PREPARE_GENOME.out.bwamem3
     //
     // WORKFLOW: Run pipeline
     //
     FASTQUORUM(
         settings,
         samplesheet,
-        ch_bwa,
+        ch_bwamem3,
         ch_dict,
-        ch_fasta,
+        PREPARE_GENOME.out.fasta,
         ch_fasta_fai,
     )
 

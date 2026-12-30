@@ -1,0 +1,123 @@
+nextflow_workflow {
+
+    name 'Alignment index selection'
+    script './helpers/alignment_index.nf'
+    workflow 'ALIGNMENT_INDEX_REGRESSION'
+
+    [
+        [name: 'a normal index', index_type: 'normal', dict_order: 'same'],
+        [name: 'an extra methylation index', index_type: 'meth', dict_order: 'same'],
+        // fgumi zipper takes the sequences from the dict, which must not move reads to another one
+        [name: 'a dict in another order than the index', index_type: 'normal', dict_order: 'reversed'],
+    ].each { scenario ->
+        test("align with ${scenario.name}") {
+            tag 'pipeline'
+
+            when {
+                params {
+                    outdir = "${outputDir}"
+                }
+                workflow {
+                    """
+                    input[0] = '${scenario.index_type}'
+                    input[1] = '${scenario.dict_order}'
+                    input[2] = 'none'
+                    """
+                }
+            }
+
+            then {
+                assert workflow.success
+                assert workflow.out.sam.size() == 1
+                def records = path(workflow.out.sam[0]).readLines().collect { it.split('\t') }
+                // Name, first or second read, sequence and position, as placed by MAKE_ALIGNMENT_INPUTS
+                assert records.collect { [it[0], Integer.parseInt(it[1]) & 192, it[2], Integer.parseInt(it[3])] }.sort() == [
+                    ['pair', 64, 'chr2', 101],
+                    ['pair', 128, 'chr2', 301],
+                ]
+            }
+        }
+    }
+
+    [
+        [name: 'no index', index_type: 'empty', dict_order: 'same', error: 'no BWA-MEM3 index'],
+        [name: 'two indices', index_type: 'two', dict_order: 'same', error: 'more than one index'],
+        [name: 'an index built with bwa', index_type: 'bwa', dict_order: 'same', error: 'reference.fa.bwt.2bit.64 is missing'],
+        [name: 'a dict without sequences', index_type: 'normal', dict_order: 'empty', error: 'has no sequences'],
+    ].each { scenario ->
+        test("stop on ${scenario.name}") {
+            tag 'pipeline'
+
+            when {
+                params {
+                    outdir = "${outputDir}"
+                }
+                workflow {
+                    """
+                    input[0] = '${scenario.index_type}'
+                    input[1] = '${scenario.dict_order}'
+                    input[2] = 'none'
+                    """
+                }
+            }
+
+            then {
+                assert workflow.failed
+                assert (workflow.stdout + workflow.stderr).join('\n').contains(scenario.error)
+            }
+        }
+    }
+
+    test("ext arguments replace only the defaults that they give") {
+        tag 'pipeline'
+        config './alignment_args.config'
+
+        when {
+            params {
+                outdir = "${outputDir}"
+            }
+            workflow {
+                """
+                input[0] = 'normal'
+                input[1] = 'same'
+                input[2] = 'template-coordinate'
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def commands = []
+            new File(workDir.toString()).eachFileRecurse { file -> if (file.name == '.command.sh') commands << file.text }
+            def command = commands.find { text -> text.contains('zipper') }.tokenize(' \\\n')
+            assert command.count('--skip-tc-tags') == 1
+            assert command[command.indexOf('--skip-tc-tags') + 1] == 'false'
+            assert !command.contains('-T')
+            assert command.count('--max-memory') == 1
+            assert command[command.indexOf('--memory-per-thread') + 1] == 'false'
+        }
+    }
+
+    test("a tool killed in the pipe is reported as killed") {
+        tag 'pipeline'
+        config './alignment_killed.config'
+
+        when {
+            params {
+                outdir = "${outputDir}"
+            }
+            workflow {
+                """
+                input[0] = 'normal'
+                input[1] = 'same'
+                input[2] = 'template-coordinate'
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('error exit status (137)')
+        }
+    }
+}

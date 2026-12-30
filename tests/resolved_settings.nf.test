@@ -6,24 +6,32 @@ def fixtures = java.nio.file.Files.createTempDirectory(fixture_root.toPath(), 'r
 new File(fixtures, 'reads.fastq').text = '@read\nACGT\n+\nIIII\n'
 new File(fixtures, 'samples.csv').text = "sample,fastq_1,fastq_2,read_structure\nsample,${fixtures}/reads.fastq,,+T\n"
 new File(fixtures, 'reference.fa').text = '>chr1\nACGT\n'
+new File(fixtures, 'reference.fa.gz').withOutputStream { stream -> new java.util.zip.GZIPOutputStream(stream).withWriter { writer -> writer << '>chr1\nACGT\n' } }
 new File(fixtures, 'reference.fa.fai').text = 'chr1\t4\t6\t4\t5\n'
 new File(fixtures, 'reference.dict').text = '@SQ\tSN:chr1\tLN:4\n'
+new File(fixtures, 'bwamem3').mkdirs()
+new File(fixtures, 'bwamem3/reference.fa.amb').text = ''
+new File(fixtures, 'bwamem3/reference.fa.bwt.2bit.64').text = ''
+new File(fixtures, 'nested/index').mkdirs()
+new File(fixtures, 'nested/index/reference.fa.amb').text = ''
+new File(fixtures, 'nested/index/reference.fa.bwt.2bit.64').text = ''
 new File(fixtures, 'bwa').mkdirs()
 new File(fixtures, 'bwa/reference.fa.amb').text = ''
+new File(fixtures, 'bwa/reference.fa.bwt').text = ''
 
 def references = [
     fasta: "${fixtures}/reference.fa".toString(),
     fasta_fai: "${fixtures}/reference.fa.fai".toString(),
     dict: "${fixtures}/reference.dict".toString(),
-    bwa: "${fixtures}/bwa".toString(),
+    bwamem3: "${fixtures}/bwamem3".toString(),
 ]
 
 def scenarios = [
     [
         name: 'references of --genome and duplex defaults',
         genome: references,
-        reported: references + [groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1'],
-        received: ['strategy=Paired', 'call_min_reads=1 1 0', 'filter_min_reads=3 1 1'],
+        reported: references + [mode: 'rd', duplex_seq: 'true', groupreadsbyumi_strategy: 'Paired', call_min_reads: '1 1 0', filter_min_reads: '3 1 1'],
+        received: ['raw bwa_args=--compat=bwa-mem', 'consensus bwa_args=--compat=bwa-mem', 'strategy=Paired', 'call_min_reads=1 1 0', 'filter_min_reads=3 1 1'],
     ],
     [
         name: 'an explicit zero is not replaced by the default',
@@ -51,7 +59,7 @@ def scenarios = [
         name: 'simplex defaults in ht mode',
         genome: references,
         params: [duplex_seq: false, mode: 'ht'],
-        reported: [groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1'],
+        reported: [mode: 'ht', duplex_seq: 'false', groupreadsbyumi_strategy: 'Adjacency', call_min_reads: '1'],
         not_reported: ['filter_min_reads'],
         received: ['strategy=Adjacency', 'call_min_reads=1'],
     ],
@@ -78,10 +86,37 @@ def scenarios = [
         received: ['call_min_reads=1 1 0'],
     ],
     [
+        name: 'a gzipped FASTA is decompressed for the alignment',
+        genome: references + [fasta: "${fixtures}/reference.fa.gz".toString()],
+        reported: [fasta: "${fixtures}/reference.fa.gz".toString()],
+        received: ['fasta=reference.fa'],
+        prepared: ['GUNZIP_FASTA'],
+    ],
+    [
+        name: 'a warning tells that the bwa index of the genome is not used',
+        genome: references.findAll { key, _value -> key != 'bwamem3' } + [bwa: 'bwa'],
+        reported: [fasta: references.fasta],
+        received: [],
+        prepared: ['BWAMEM3_INDEX'],
+        warns_bwa: true,
+    ],
+    [
+        name: 'no warning for a bwa index next to one for bwa-mem3',
+        genome: references + [bwa: 'bwa'],
+        reported: [bwamem3: references.bwamem3],
+        received: [],
+    ],
+    [
         name: 'a reference with a wildcard is accepted',
         genome: references + [dict: "${fixtures}/*.dict".toString()],
         reported: [dict: "${fixtures}/*.dict".toString()],
         received: ['strategy=Paired'],
+    ],
+    [
+        name: 'a bwa-mem3 index in a subdirectory is accepted',
+        genome: references + [bwamem3: "${fixtures}/nested/".toString()],
+        reported: [bwamem3: "${fixtures}/nested/".toString()],
+        received: [],
     ],
     [
         name: 'the Identity strategy runs without edits',
@@ -112,6 +147,10 @@ def scenarios = [
     [name: 'the Paired strategy for simplex data', params: [duplex_seq: false, groupreadsbyumi_strategy: 'paired'], error: "--groupreadsbyumi_strategy 'Paired' requires --duplex_seq true"],
     [name: 'another strategy for duplex data', params: [groupreadsbyumi_strategy: 'Adjacency'], error: "--groupreadsbyumi_strategy 'Adjacency' requires --duplex_seq false"],
     [name: 'the Identity strategy with edits', params: [duplex_seq: false, groupreadsbyumi_strategy: 'Identity'], error: '--groupreadsbyumi_edits 0'],
+    [name: 'a bwa index in --bwamem3', params: [bwamem3: "${fixtures}/bwa".toString()], error: "No BWA-MEM3 index (*.bwt.2bit.64) in ${fixtures}/bwa (from --bwamem3)".toString()],
+    [name: 'a bwa index in the bwamem3 entry of --genome', genome: references + [bwamem3: "${fixtures}/bwa/".toString()], error: "No BWA-MEM3 index (*.bwt.2bit.64) in ${fixtures}/bwa/ (from params.genomes.local.bwamem3".toString()],
+    [name: 'a bwa-mem3 index given as files', params: [bwamem3: "${fixtures}/bwamem3/reference.fa.*".toString()], error: "No BWA-MEM3 index (*.bwt.2bit.64) in ${fixtures}/bwamem3/reference.fa.* (from --bwamem3)".toString()],
+    [name: 'the removed --bwa and points to --bwamem3', params: [bwa: "${fixtures}/bwamem3".toString(), validate_params: false], error: 'Use `--bwamem3`'],
 ].collect { scenario -> [genome: references] + scenario + [name: "stops on ${scenario.name}".toString()] } + references.keySet().collect { key ->
     def missing = "${fixtures}/missing_${key}".toString()
     [
@@ -158,7 +197,9 @@ nextflow_pipeline {
                     def log = new File("${metaDir}/nextflow.log").text.split('Resolved settings')[1]
                     scenario.reported.each { key, value -> assert log.contains("${key.padRight(26)}: ${value}\n") }
                     // The references given were used, not rebuilt
-                    assert workflow.trace.tasks().every { task -> !task.name.contains('PREPARE_GENOME') }
+                    def prepared = workflow.trace.tasks().collect { task -> task.name.toString() }.findAll { name -> name.contains('PREPARE_GENOME') }.collect { name -> name.tokenize(' ')[0].tokenize(':')[-1] }
+                    assert prepared == (scenario.prepared ?: [])
+                    assert new File("${metaDir}/nextflow.log").text.contains('has a bwa index, which bwa-mem3 cannot read') == (scenario.warns_bwa ?: false)
 
                     // What the tools received, echoed by tests/resolved_settings.config
                     def received = []

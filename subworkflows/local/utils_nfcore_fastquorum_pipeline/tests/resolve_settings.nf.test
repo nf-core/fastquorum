@@ -24,7 +24,7 @@ nextflow_function {
         [name: 'extra spaces in thresholds are removed', given: [duplex_seq: true, call_min_reads: ' 2  1 0 ', filter_min_reads: ' '],
             expected: [call_min_reads: '2 1 0', filter_min_reads: '3 1 1']],
         [name: 'references come from the genome', given: [genome: 'ref', genomes: genomes],
-            expected: [fasta: 'genome.fa', dict: 'genome.dict', fasta_fai: null, bwa: null]],
+            expected: [fasta: 'genome.fa', dict: 'genome.dict', fasta_fai: null, bwamem3: null]],
         [name: 'explicit references win over the genome', given: [genome: 'ref', genomes: genomes, fasta: 'mine.fa'],
             expected: [fasta: 'mine.fa', dict: 'genome.dict']],
         [name: 'other parameters are passed through', given: [mode: 'ht'], expected: [mode: 'ht']],

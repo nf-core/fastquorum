@@ -31,7 +31,7 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.bwa,
+                    workflow.out.bwamem3,
                     workflow.out.fasta_fai,
                     // dict holds the absolute fasta path: keep only the header line
                     path(workflow.out.dict[0][1]).readLines()[0],
@@ -64,8 +64,95 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.out.dict.size() == 0 },
                 { assert workflow.out.fasta_fai.size() == 0 },
-                { assert snapshot(workflow.out.bwa).match() }
+                { assert snapshot(workflow.out.bwamem3).match() }
             )
+        }
+    }
+
+    test("gzipped FASTA is decompressed before indexing") {
+        options "-stub"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                def reference = file("${outputDir}/reference.fa.gz")
+                reference.parent.mkdirs()
+                reference.text = 'compressed'
+                input[0] = channel.of([[ id:'genome' ], reference])
+                input[1] = null
+                input[2] = null
+                input[3] = null
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path(workflow.out.fasta[0][1]).fileName.toString() == 'reference.fa'
+            // Each index is named after the FASTA it was built from
+            assert path(workflow.out.fasta_fai[0][1]).fileName.toString() == 'reference.fa.fai'
+            assert new File(workflow.out.bwamem3[0][1].toString(), 'reference.fa.amb').exists()
+            assert workflow.trace.succeeded().size() == 4
+        }
+    }
+
+    test("plain FASTA is used as is") {
+        options "-stub"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                def reference = file("${outputDir}/reference.fa")
+                reference.parent.mkdirs()
+                reference.text = '>chr1\\nACGT\\n'
+                input[0] = channel.of([[ id:'genome' ], reference])
+                input[1] = null
+                input[2] = null
+                input[3] = null
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.fasta.size() == 1
+            assert path(workflow.out.fasta[0][1]).fileName.toString() == 'reference.fa'
+            assert !workflow.trace.tasks().any { task -> task.name.toString().contains('GUNZIP') }
+        }
+    }
+
+    // Nextflow downloads a remote FASTA only after making the command, so its size must not be read from the local copy
+    test("index memory depends on the size of a remote FASTA") {
+        options "-stub"
+        config "./index_memory.config"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'genome' ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/fastquorum/references/chr17.fa', checkIfExists: true)
+                ])
+                input[1] = null
+                input[2] = null
+                input[3] = null
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            // 280 MB for each of the 9 started blocks of 10 million bytes
+            assert new File(workflow.out.bwamem3[0][1].toString(), 'memory_2520.amb').exists()
         }
     }
 }

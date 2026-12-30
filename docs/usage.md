@@ -225,14 +225,18 @@ For example, the latest reference FASTA for human can be derived from Ensembl li
 ```
 latest_release=$(curl -s 'http://rest.ensembl.org/info/software?content-type=application/json' | grep -o '"release":[0-9]*' | cut -d: -f2)
 wget -L ftp://ftp.ensembl.org/pub/release-${latest_release}/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa.gz
-gunzip Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa.gz
 ```
 
 This FASTA can then be specified to the workflow with the `--fasta` parameter.
+The pipeline decompresses a gzipped FASTA first, so an existing `--dict` or `--fasta_fai` must be named after the uncompressed file (e.g. `genome.fa.fai`, not `genome.fa.gz.fai`).
+Use `--save_reference` to keep the uncompressed FASTA with the indices.
+
+The reference can have at most 65,535 sequences, and a `--dict` must list them in the order of the FASTA.
+A BAM index cannot hold reads past position 536,870,912: High Throughput mode stops on a longer sequence, and Research and Development mode fails if a consensus read maps past that position.
 
 #### Indices
 
-By default, BWA indices are generated dynamically by the workflow.
+By default, BWA-MEM3 indices are generated dynamically by the workflow.
 Since indexing is an expensive process in time and resources you should ensure that it is only done once, by retaining the indices generated from each batch of reference files:
 
 - the `--save_reference` parameter will save your indices in your results directory
@@ -242,18 +246,22 @@ Once you have the indices from a workflow run you should save them somewhere cen
 - the `--fasta` parameter specifies the path to the genome FASTA
 - the `--dict` parameter specifies the path to the genome sequence dictionary (see `samtools dict`)
 - the `--fasta_fai` parameter specifies the path to the genome FASTA index (see `samtools faidx`)
-- the `--bwa` parameter specifies the path to the directory containing the BWA index
+- the `--bwamem3` parameter specifies the path to the directory containing the BWA-MEM3 index
+
+BWA-MEM3 also reads indices built with `bwa-mem2 index` 2.1 or later, but not those built with `bwa index`.
+Building the BWA-MEM3 index of a human genome needs about 72 GB of memory, and the indexing task requests about 90 GB (280 MB per 10 MB of FASTA, or 90 GB if the server does not report the size, as with FTP): `--genome GATK.GRCh38` provides one, the other iGenomes references do not.
+The `GATK.GRCh38` index includes the ALT contigs file (`.alt`), so BWA-MEM3 maps ALT-aware, as in the GATK best practices: hits to the primary assembly are kept primary, and mapping qualities in ALT and HLA regions differ from those of an index without ALT contigs.
 
 ### iGenomes (not recommended)
 
-If the `--genome` parameter is provided (e.g. `--genome GRCh38`) then the FASTA file will be automatically obtained from AWS-iGenomes unless these have already been downloaded locally in the path specified by `--igenomes_base`.
+If the `--genome` parameter is provided (e.g. `--genome GATK.GRCh38`) then the FASTA file will be automatically obtained from AWS-iGenomes unless these have already been downloaded locally in the path specified by `--igenomes_base`.
 
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run nf-core/fastquorum --input ./samplesheet.csv --outdir ./results --genome GRCh38 -profile docker
+nextflow run nf-core/fastquorum --input ./samplesheet.csv --outdir ./results --genome GATK.GRCh38 -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
@@ -285,11 +293,23 @@ with:
 ```yaml title="params.yaml"
 input: './samplesheet.csv'
 outdir: './results/'
-genome: 'GRCh38'
+genome: 'GATK.GRCh38'
 <...>
 ```
 
 You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
+
+### Sort order warnings from fgumi zipper
+
+The logs of the alignment tasks contain this warning, for the unmapped and the mapped file:
+
+```console
+<file> does not appear to be queryname sorted per the SAM header.
+Continuing, but your output may be incorrect.
+```
+
+It is expected and does not affect the results: the reads are grouped by name, as `fgumi zipper` needs, but the headers do not say that they are sorted by name.
+A later version of fgumi [no longer prints it](https://github.com/fulcrumgenomics/fgumi/pull/1241).
 
 ### Updating the pipeline
 
@@ -382,6 +402,22 @@ To use a different container from the default container or conda environment spe
 A pipeline might not always support every possible argument or option of a particular tool used in pipeline. Fortunately, nf-core pipelines provide some freedom to users to insert additional parameters that the pipeline does not include by default.
 
 To learn how to provide additional arguments to a particular tool of the pipeline, please see the [customising tool arguments](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#modifying-tool-arguments) section of the nf-core website.
+
+#### Arguments of bwa-mem3
+
+By default, the pipeline runs bwa-mem3 with `--compat=bwa-mem`, which gives the same alignments as bwa 0.7.19.
+Setting `ext.bwa_args` in a custom config replaces this default, so include `--compat=bwa-mem` with your own arguments to keep it:
+
+```groovy
+process {
+    withName: 'ALIGN_RAW_BAM|ALIGN_CONSENSUS_BAM' {
+        ext.bwa_args = '--compat=bwa-mem -M'
+    }
+}
+```
+
+To use the defaults of bwa-mem3 instead, set `ext.bwa_args = ''`.
+bwa-mem3 does not accept some of its own options, such as `--fast`, together with `--compat`.
 
 ### nf-core/configs
 

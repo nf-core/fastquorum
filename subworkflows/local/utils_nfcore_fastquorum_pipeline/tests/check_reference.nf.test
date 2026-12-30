@@ -1,0 +1,46 @@
+nextflow_function {
+
+    name "Reference check"
+    script "../main.nf"
+    function "checkReference"
+
+    // extra: number of 4 base sequences after those in dict. fai: names in line order, by default those in dict
+    [
+        [name: '65535 sequences are accepted', dict: [chr1: 4], extra: 65534],
+        [name: '65536 sequences are rejected', dict: [chr1: 4], extra: 65535, error: 'at most 65535 are supported'],
+        [name: 'a sequence of 2^29 bases is accepted in ht mode', dict: [chr1: 4, chr2: 536870912], mode: 'ht'],
+        [name: 'a longer sequence is rejected in ht mode', dict: [chr1: 4, chr2: 536870913, chr3: 4], mode: 'ht', error: 'longer than 536870912 bases (chr2)'],
+        [name: 'a longer sequence gives a warning in rd mode', dict: [chr1: 4, chr2: 536870913, chr3: 4], warning: 'longer than 536870912 bases (chr2)'],
+        [name: 'a dict in another order than the FASTA is rejected', dict: [chr2: 4, chr1: 4], fai: [chr1: 6, chr2: 17], error: 'in the same order'],
+        [name: 'a dict without a sequence of the FASTA is rejected', dict: [chr1: 4], fai: [chr1: 6, chr2: 17], error: 'in the same order'],
+        [name: 'a fai in another order than the FASTA is accepted', dict: [chr1: 4, chr2: 4], fai: [chr2: 17, chr1: 6]],
+        [name: 'empty indices of a stub run are accepted', dict: [:]],
+    ].each { scenario ->
+        test(scenario.name) {
+            tag 'pipeline'
+
+            when {
+                function {
+                    """
+                    def directory = file("${outputDir}")
+                    directory.mkdirs()
+                    def lengths = ${scenario.dict.inspect()} + (1..<${(scenario.extra ?: 0) + 1}).collectEntries { i -> ["extra\${i}".toString(), 4] }
+                    def offsets = ${scenario.fai.inspect()} ?: lengths.keySet().withIndex().collectEntries { name, i -> [name, i * 11 + 6] }
+                    input[0] = directory.resolve('reference.dict')
+                    input[0].text = "@HD\\tVN:1.6\\n" + lengths.collect { name, length -> "@SQ\\tSN:\${name}\\tLN:\${length}\\tUR:file:/reference.fa\\n" }.join('')
+                    input[1] = directory.resolve('reference.fa.fai')
+                    input[1].text = offsets.collect { name, offset -> "\${name}\\t4\\t\${offset}\\t4\\t5\\n" }.join('')
+                    input[2] = '${scenario.mode ?: 'rd'}'
+                    """
+                }
+            }
+
+            then {
+                def output = (function.stdout + function.stderr).join('\n') + new File("${metaDir}/nextflow.log").text
+                assert function.success == !scenario.error
+                [scenario.error, scenario.warning].findAll().each { message -> assert output.contains(message) }
+                assert output.contains('FilterConsensusReads will fail') == (scenario.warning != null)
+            }
+        }
+    }
+}
